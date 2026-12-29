@@ -584,16 +584,119 @@ blessed by Allah.</p>
               </div>
               <label for="guestMessageInput">A word for the newlyweds 💌</label>
               <textarea id="guestMessageInput" name="message" rows="2" maxlength="300" placeholder="Write your wishes for the newlyweds..."></textarea>
+              <a href="#guestWishesSection" class="gw-jump-pill"><span>💬 Read guest wishes (<span id="gwJumpCount">0</span>) ↓</span></a>
               <button class="send" type="submit">Send RSVP via WhatsApp 💬</button>
               <div class="err" id="da3wa-err"></div>
             </form>
           </div>
         </div>
 
-        <div class="wishes" id="da3wa-wishes" hidden>
-          <div class="wishes-h"><h3>Warm Wishes ✿</h3></div>
-          <div class="wish-list" id="da3wa-wish-list"></div>
-        </div>
+        <!-- Guest Wishes Chat Section -->
+        <section class="gw-section reveal-section" id="guestWishesSection" aria-label="Guest wishes chat">
+          <div class="section-heading gw-heading">
+            <p class="section-eyebrow">From our loved ones</p>
+            <h2>Guest Wishes</h2>
+          </div>
+
+          <div class="gw-card">
+            <!-- Chat Header -->
+            <header class="gw-header">
+              <div class="gw-header__avatar" aria-hidden="true">
+                <span>M&amp;S</span>
+                <i class="gw-status-dot"></i>
+              </div>
+              <div class="gw-header__info">
+                <strong>Mufeed &amp; Shimna</strong>
+                <small>Wedding Wishes &amp; Duas</small>
+              </div>
+              <span class="gw-count-badge" id="gwCountBadge">Welcome</span>
+            </header>
+
+            <!-- Scrollable Chat Messages -->
+            <div class="gw-thread" id="gwThread" role="log" aria-live="polite" aria-label="Guest wishes messages">
+              <div class="gw-day-pill">✨ Wedding Celebration · 19 April 2027</div>
+
+              <!-- Pinned Welcome Message from the Couple -->
+              <article class="gw-msg gw-msg--host">
+                <div class="gw-avatar gw-avatar--host" aria-hidden="true">M&amp;S</div>
+                <div class="gw-bubble gw-bubble--host">
+                  <div class="gw-meta">
+                    <span class="gw-name">Mufeed &amp; Shimna</span>
+                    <span class="gw-pill gw-pill--pin">Pinned</span>
+                  </div>
+                  <p class="gw-text">Assalamu Alaikum! Thank you for being part of our special day. Leave a dua, blessing, or sweet wish below — we will treasure every word. 🤍</p>
+                  <div class="gw-foot">
+                    <span class="gw-time">Welcome message</span>
+                  </div>
+                </div>
+              </article>
+
+              <p class="gw-empty-note" id="gwEmptyNote">Be the first to share a wish in the chat below ✿</p>
+              <div id="gwMessagesList"></div>
+            </div>
+
+            <!-- One-tap Quick Dua Chips -->
+            <div class="gw-chips" aria-label="Quick dua suggestions">
+              <button type="button" class="gw-chip" data-wish="Barakallahu Feekum! Wishing you both a lifetime of love and barakah. 🤍">Barakallahu Feekum 🤍</button>
+              <button type="button" class="gw-chip" data-wish="May Allah bless your union with peace, happiness, and endless mercy. Ameen! ✨">May Allah bless your union ✨</button>
+              <button type="button" class="gw-chip" data-wish="Mubarak to Mufeed, Shimna, and both families! Excited to celebrate with you. ✿">Mubarak to both families ✿</button>
+            </div>
+
+            <!-- Bottom Chat Composer -->
+            <form class="gw-composer" id="gwForm" novalidate>
+              <div class="gw-meta-row">
+                <input id="gwName" name="gw_name" type="text" maxlength="60" placeholder="Your name *" autocomplete="name" required />
+                <select id="gwRelation" name="gw_relation" aria-label="Your relation to the couple">
+                  <option value="">Relation (optional)</option>
+                  <option value="Family">Family</option>
+                  <option value="Friend">Friend</option>
+                  <option value="Cousin">Cousin</option>
+                  <option value="Brother">Brother</option>
+                  <option value="Sister">Sister</option>
+                  <option value="Colleague">Colleague</option>
+                  <option value="Neighbour">Neighbour</option>
+                  <option value="__other">Other…</option>
+                </select>
+              </div>
+              <div class="gw-other-row" id="gwOtherWrap" hidden>
+                <input id="gwRelationOther" type="text" maxlength="32" placeholder="Type your relation (e.g. Uncle, Classmate)" />
+              </div>
+              <div class="gw-photo-preview" id="gwPhotoPreview" hidden>
+                <img id="gwPhotoThumb" alt="Selected profile photo preview" />
+                <span>Photo attached</span>
+                <button type="button" id="gwPhotoClear" aria-label="Remove attached photo">×</button>
+              </div>
+              <div class="gw-editing-banner" id="gwEditingBanner" hidden>
+                <span>Editing your wish</span>
+                <button type="button" id="gwCancelEdit">Cancel</button>
+              </div>
+              <div class="gw-input-row">
+                <label class="gw-icon-btn" for="gwPhoto" title="Add profile photo (optional)" aria-label="Add profile photo (optional)">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                  </svg>
+                  <input id="gwPhoto" type="file" accept="image/*" hidden />
+                </label>
+                <textarea id="gwMessage" name="gw_message" rows="1" maxlength="500" placeholder="Write a dua or warm wish…" required></textarea>
+                <button type="submit" class="gw-send-btn" id="gwSendBtn" aria-label="Send wish" title="Send wish">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M22 2 11 13"></path>
+                    <path d="M22 2 15 22l-4-9-9-4 20-7z"></path>
+                  </svg>
+                </button>
+              </div>
+              <div class="gw-composer-foot">
+                <span class="gw-err" id="gwErr" role="alert"></span>
+                <span class="gw-char" id="gwChar">0 / 500</span>
+              </div>
+              <p class="gw-privacy-note">Saved on this device · Edit or delete your wish anytime</p>
+            </form>
+          </div>
+        </section>
+
+        <!-- Hidden legacy list kept empty for backward safety -->
+        <div id="da3wa-wishes" hidden><div id="da3wa-wish-list"></div></div>
 
         <div class="duas-section">
           <div class="duas-h">
@@ -636,6 +739,15 @@ blessed by Allah.</p>
       </section>
     </main>
 
+    <!-- Guest Wish Photo Lightbox -->
+    <div class="gw-lightbox" id="gwLightbox" role="dialog" aria-modal="true" aria-label="Profile photo preview" hidden>
+      <button type="button" class="gw-lightbox__close" id="gwLightboxClose" aria-label="Close photo preview">×</button>
+      <div class="gw-lightbox__body">
+        <img id="gwLightboxImg" alt="Guest photo" />
+        <p id="gwLightboxCaption"></p>
+      </div>
+    </div>
+
     <!-- Floating Controls -->
     <button class="utility-btn utility-btn--fullscreen" id="fullscreenButton" type="button" aria-label="Enter Full Screen" title="Enter Full Screen">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -669,6 +781,7 @@ blessed by Allah.</p>
           venueAddr: "Arnathod Junction, Kollya Madhur.",
           mapUrl: "https://www.google.com/maps/search/?api=1&query=The+Flora+by+Sunflower+Resort+Arnathod+Junction+Kollya+Madhur",
           rsvpWhatsApp: "",
+          wishesApiUrl: "",
           closingNote: "When two hearts\nbecomes one,\nwritten by fate\nblessed by Allah.",
           program: [],
           notes: [

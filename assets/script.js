@@ -1126,28 +1126,8 @@
       window.open(waUrl, "_blank");
 
       if (message) {
-        var wishList = byId("da3wa-wish-list");
-        if (wishList) {
-          var n = wishList.children.length % AV.length;
-          var card = document.createElement("div");
-          card.className = "wish";
-          var av = document.createElement("div");
-          av.className = "wish-av";
-          av.style.background = AV[n];
-          av.textContent = guestName.charAt(0).toUpperCase() || "★";
-          var body = document.createElement("div");
-          body.className = "wish-body";
-          var nm = document.createElement("div");
-          nm.className = "wish-name";
-          nm.textContent = guestName;
-          var mg = document.createElement("div");
-          mg.className = "wish-msg";
-          mg.textContent = message;
-          body.appendChild(nm);
-          body.appendChild(mg);
-          card.appendChild(av);
-          card.appendChild(body);
-          wishList.insertBefore(card, wishList.firstChild);
+        if (typeof window.__addGuestWish === "function") {
+          window.__addGuestWish({ name: guestName, relation: "Guest", message: message, mine: true });
         }
       }
 
@@ -1556,5 +1536,514 @@
       if (rsvp.querySelector(".ok")) { watcher.disconnect(); celebrate(); }
     });
     watcher.observe(rsvp, { childList: true, subtree: true });
+  }
+})();
+
+/* ============================================================
+   Guest Wishes Chat Module
+   Persists locally via localStorage (and supports optional
+   shared backend via window.__INVITE__.config.wishesApiUrl).
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "ms_guest_wishes_v1";
+  var LIKES_KEY = "ms_guest_wish_likes_v1";
+  var AVATAR_GRADIENTS = [
+    "linear-gradient(135deg, #6f7a45, #4e5731)",
+    "linear-gradient(135deg, #b8955a, #8d703b)",
+    "linear-gradient(135deg, #9a7d4a, #6c5530)",
+    "linear-gradient(135deg, #7d8754, #596236)"
+  ];
+
+  function byId(id) { return document.getElementById(id); }
+
+  var form = byId("gwForm");
+  var thread = byId("gwThread");
+  var listEl = byId("gwMessagesList");
+  var emptyNote = byId("gwEmptyNote");
+  var countBadge = byId("gwCountBadge");
+  var jumpCount = byId("gwJumpCount");
+  var nameInput = byId("gwName");
+  var relSelect = byId("gwRelation");
+  var otherWrap = byId("gwOtherWrap");
+  var otherInput = byId("gwRelationOther");
+  var photoInput = byId("gwPhoto");
+  var photoPreview = byId("gwPhotoPreview");
+  var photoThumb = byId("gwPhotoThumb");
+  var photoClear = byId("gwPhotoClear");
+  var msgInput = byId("gwMessage");
+  var errEl = byId("gwErr");
+  var charEl = byId("gwChar");
+  var editBanner = byId("gwEditingBanner");
+  var cancelEditBtn = byId("gwCancelEdit");
+  var sendBtn = byId("gwSendBtn");
+  var lightbox = byId("gwLightbox");
+  var lightboxImg = byId("gwLightboxImg");
+  var lightboxCaption = byId("gwLightboxCaption");
+  var lightboxClose = byId("gwLightboxClose");
+
+  if (!form || !listEl || !thread) return;
+
+  var apiUrl = (window.__INVITE__ && window.__INVITE__.config && window.__INVITE__.config.wishesApiUrl) || "";
+  var pendingPhoto = "";
+  var editingId = null;
+  var wishes = [];
+  var likedSet = {};
+
+  function loadLikes() {
+    try {
+      likedSet = JSON.parse(localStorage.getItem(LIKES_KEY) || "{}") || {};
+    } catch (_) {
+      likedSet = {};
+    }
+  }
+  function saveLikes() {
+    try { localStorage.setItem(LIKES_KEY, JSON.stringify(likedSet)); } catch (_) {}
+  }
+
+  function loadLocalWishes() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  }
+  function saveLocalWishes(items) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch (_) {}
+  }
+
+  function initials(name) {
+    var parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (!parts.length) return "★";
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
+  function formatStamp(ts) {
+    var d = new Date(ts);
+    if (isNaN(d.getTime())) return "Just now";
+    var date = d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    var time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+    return date + " · " + time;
+  }
+
+  function avatarBg(name) {
+    var sum = 0;
+    for (var i = 0; i < String(name).length; i += 1) sum += String(name).charCodeAt(i);
+    return AVATAR_GRADIENTS[sum % AVATAR_GRADIENTS.length];
+  }
+
+  function updateCounts() {
+    var n = wishes.length;
+    if (jumpCount) jumpCount.textContent = String(n);
+    if (countBadge) {
+      countBadge.textContent = n === 0 ? "Welcome" : (n === 1 ? "1 wish" : n + " wishes");
+    }
+    if (emptyNote) emptyNote.hidden = n > 0;
+  }
+
+  function openLightbox(src, caption) {
+    if (!lightbox || !lightboxImg) return;
+    lightboxImg.src = src;
+    if (lightboxCaption) lightboxCaption.textContent = caption || "";
+    lightbox.hidden = false;
+  }
+  function closeLightbox() {
+    if (!lightbox) return;
+    lightbox.hidden = true;
+    if (lightboxImg) lightboxImg.src = "";
+  }
+  if (lightbox) {
+    lightbox.addEventListener("click", function (e) {
+      if (e.target === lightbox) closeLightbox();
+    });
+  }
+  if (lightboxClose) lightboxClose.addEventListener("click", closeLightbox);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && lightbox && !lightbox.hidden) closeLightbox();
+  });
+
+  function renderWish(item) {
+    var row = document.createElement("article");
+    row.className = "gw-msg " + (item.mine ? "gw-msg--mine" : "gw-msg--other");
+    row.setAttribute("data-id", item.id);
+
+    // Avatar
+    var avatar;
+    if (item.photo) {
+      avatar = document.createElement("button");
+      avatar.type = "button";
+      avatar.className = "gw-avatar gw-avatar--photo";
+      avatar.setAttribute("aria-label", "View photo of " + item.name);
+      var img = document.createElement("img");
+      img.src = item.photo;
+      img.alt = item.name;
+      avatar.appendChild(img);
+      avatar.addEventListener("click", function () {
+        var cap = item.name + (item.relation ? " · " + item.relation : "");
+        openLightbox(item.photo, cap);
+      });
+    } else {
+      avatar = document.createElement("div");
+      avatar.className = "gw-avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.style.background = avatarBg(item.name);
+      avatar.textContent = initials(item.name);
+    }
+
+    // Bubble
+    var bubble = document.createElement("div");
+    bubble.className = "gw-bubble";
+
+    var meta = document.createElement("div");
+    meta.className = "gw-meta";
+    var nameEl = document.createElement("span");
+    nameEl.className = "gw-name";
+    nameEl.textContent = item.name;
+    meta.appendChild(nameEl);
+
+    if (item.relation) {
+      var pill = document.createElement("span");
+      pill.className = "gw-pill";
+      pill.textContent = item.relation;
+      meta.appendChild(pill);
+    }
+    if (item.mine) {
+      var youPill = document.createElement("span");
+      youPill.className = "gw-pill gw-pill--you";
+      youPill.textContent = "You";
+      meta.appendChild(youPill);
+    }
+
+    var textEl = document.createElement("p");
+    textEl.className = "gw-text";
+    textEl.textContent = item.message;
+
+    bubble.appendChild(meta);
+    bubble.appendChild(textEl);
+
+    if (item.reply) {
+      var replyBox = document.createElement("div");
+      replyBox.className = "gw-reply";
+      var replyLabel = document.createElement("small");
+      replyLabel.textContent = "Reply from Mufeed & Shimna";
+      var replyText = document.createElement("span");
+      replyText.textContent = item.reply;
+      replyBox.appendChild(replyLabel);
+      replyBox.appendChild(replyText);
+      bubble.appendChild(replyBox);
+    }
+
+    // Footer bar (like, edit/delete, timestamp, checkmarks)
+    var foot = document.createElement("div");
+    foot.className = "gw-foot";
+
+    var likeBtn = document.createElement("button");
+    likeBtn.type = "button";
+    var liked = !!likedSet[item.id];
+    var likeCount = Number(item.likes || 0) + (liked && !item.likedSynced ? 1 : 0);
+    likeBtn.className = "gw-like" + (liked ? " is-liked" : "");
+    likeBtn.setAttribute("aria-pressed", liked ? "true" : "false");
+    likeBtn.setAttribute("aria-label", liked ? "Unlike wish" : "Like wish");
+    var heart = document.createElement("span");
+    heart.className = "gw-heart";
+    heart.textContent = liked ? "♥" : "♡";
+    likeBtn.appendChild(heart);
+    if (likeCount > 0) {
+      var countTxt = document.createElement("span");
+      countTxt.textContent = String(likeCount);
+      likeBtn.appendChild(countTxt);
+    }
+    likeBtn.addEventListener("click", function () {
+      likedSet[item.id] = !likedSet[item.id];
+      saveLikes();
+      renderAll();
+    });
+    foot.appendChild(likeBtn);
+
+    if (item.mine) {
+      var editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "gw-act-btn";
+      editBtn.textContent = "Edit";
+      editBtn.addEventListener("click", function () {
+        startEdit(item);
+      });
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "gw-act-btn gw-act-btn--del";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", function () {
+        wishes = wishes.filter(function (w) { return w.id !== item.id; });
+        delete likedSet[item.id];
+        saveLocalWishes(wishes);
+        saveLikes();
+        if (editingId === item.id) stopEdit();
+        renderAll();
+      });
+      foot.appendChild(editBtn);
+      foot.appendChild(delBtn);
+    }
+
+    var footRight = document.createElement("span");
+    footRight.className = "gw-foot-right";
+    var timeEl = document.createElement("span");
+    timeEl.className = "gw-time";
+    timeEl.textContent = formatStamp(item.createdAt) + (item.edited ? " (edited)" : "");
+    footRight.appendChild(timeEl);
+    if (item.mine) {
+      var ticks = document.createElement("span");
+      ticks.className = "gw-ticks";
+      ticks.setAttribute("aria-hidden", "true");
+      ticks.textContent = "✓✓";
+      footRight.appendChild(ticks);
+    }
+    foot.appendChild(footRight);
+
+    bubble.appendChild(foot);
+    row.appendChild(avatar);
+    row.appendChild(bubble);
+    return row;
+  }
+
+  function renderAll() {
+    listEl.textContent = "";
+    wishes.forEach(function (item) {
+      listEl.appendChild(renderWish(item));
+    });
+    updateCounts();
+  }
+
+  function scrollToLatest() {
+    window.requestAnimationFrame(function () {
+      thread.scrollTop = thread.scrollHeight;
+    });
+  }
+
+  function syncChar() {
+    if (charEl && msgInput) charEl.textContent = msgInput.value.length + " / 500";
+  }
+
+  function autoGrow() {
+    if (!msgInput) return;
+    msgInput.style.height = "auto";
+    msgInput.style.height = Math.min(112, Math.max(40, msgInput.scrollHeight)) + "px";
+  }
+
+  function setPhotoPreview(dataUrl) {
+    pendingPhoto = dataUrl || "";
+    if (!photoPreview || !photoThumb) return;
+    if (pendingPhoto) {
+      photoThumb.src = pendingPhoto;
+      photoPreview.hidden = false;
+    } else {
+      photoThumb.src = "";
+      photoPreview.hidden = true;
+      if (photoInput) photoInput.value = "";
+    }
+  }
+
+  function startEdit(item) {
+    editingId = item.id;
+    nameInput.value = item.name || "";
+    var preset = ["Family", "Friend", "Cousin", "Brother", "Sister", "Colleague", "Neighbour"];
+    if (!item.relation) {
+      relSelect.value = "";
+      otherWrap.hidden = true;
+      otherInput.value = "";
+    } else if (preset.indexOf(item.relation) !== -1) {
+      relSelect.value = item.relation;
+      otherWrap.hidden = true;
+      otherInput.value = "";
+    } else {
+      relSelect.value = "__other";
+      otherWrap.hidden = false;
+      otherInput.value = item.relation;
+    }
+    msgInput.value = item.message || "";
+    setPhotoPreview(item.photo || "");
+    if (editBanner) editBanner.hidden = false;
+    syncChar();
+    autoGrow();
+    msgInput.focus();
+  }
+
+  function stopEdit() {
+    editingId = null;
+    if (editBanner) editBanner.hidden = true;
+    form.reset();
+    otherWrap.hidden = true;
+    setPhotoPreview("");
+    syncChar();
+    autoGrow();
+    if (errEl) errEl.textContent = "";
+  }
+
+  function compressImage(file, cb) {
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+      var img = new Image();
+      img.onload = function () {
+        var max = 120;
+        var canvas = document.createElement("canvas");
+        canvas.width = max;
+        canvas.height = max;
+        var ctx = canvas.getContext("2d");
+        var scale = Math.max(max / img.width, max / img.height);
+        var w = img.width * scale;
+        var h = img.height * scale;
+        ctx.drawImage(img, (max - w) / 2, (max - h) / 2, w, h);
+        try {
+          cb(canvas.toDataURL("image/jpeg", 0.78));
+        } catch (_) {
+          cb("");
+        }
+      };
+      img.onerror = function () { cb(""); };
+      img.src = ev.target.result;
+    };
+    reader.onerror = function () { cb(""); };
+    reader.readAsDataURL(file);
+  }
+
+  function addWishRecord(data) {
+    var entry = {
+      id: "w_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+      name: String(data.name || "").trim().slice(0, 60),
+      relation: String(data.relation || "").trim().slice(0, 32),
+      message: String(data.message || "").trim().slice(0, 500),
+      photo: data.photo || "",
+      likes: 0,
+      mine: data.mine !== false,
+      createdAt: Date.now()
+    };
+    if (!entry.name || !entry.message) return null;
+    wishes.push(entry);
+    saveLocalWishes(wishes);
+    renderAll();
+    scrollToLatest();
+
+    if (apiUrl && window.fetch) {
+      fetch(apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(entry)
+      }).catch(function () {});
+    }
+    return entry;
+  }
+
+  window.__addGuestWish = function (data) {
+    return addWishRecord(data || {});
+  };
+
+  // Wire events
+  relSelect.addEventListener("change", function () {
+    otherWrap.hidden = relSelect.value !== "__other";
+    if (!otherWrap.hidden) otherInput.focus();
+  });
+
+  if (photoInput) {
+    photoInput.addEventListener("change", function () {
+      var file = photoInput.files && photoInput.files[0];
+      if (!file) return;
+      if (file.size > 8 * 1024 * 1024) {
+        if (errEl) errEl.textContent = "Please choose an image under 8 MB.";
+        photoInput.value = "";
+        return;
+      }
+      compressImage(file, function (url) {
+        if (url) setPhotoPreview(url);
+        if (errEl) errEl.textContent = "";
+      });
+    });
+  }
+  if (photoClear) photoClear.addEventListener("click", function () { setPhotoPreview(""); });
+  if (cancelEditBtn) cancelEditBtn.addEventListener("click", stopEdit);
+
+  document.querySelectorAll(".gw-chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      msgInput.value = chip.getAttribute("data-wish") || chip.textContent;
+      syncChar();
+      autoGrow();
+      msgInput.focus();
+    });
+  });
+
+  msgInput.addEventListener("input", function () {
+    syncChar();
+    autoGrow();
+  });
+  msgInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      if (form.requestSubmit) form.requestSubmit();
+      else if (sendBtn) sendBtn.click();
+    }
+  });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (errEl) errEl.textContent = "";
+    var name = nameInput.value.trim();
+    var msg = msgInput.value.trim();
+    var rel = relSelect.value === "__other" ? otherInput.value.trim() : relSelect.value;
+
+    if (!name) {
+      if (errEl) errEl.textContent = "Please enter your name.";
+      nameInput.focus();
+      return;
+    }
+    if (!msg) {
+      if (errEl) errEl.textContent = "Please write a short wish or dua.";
+      msgInput.focus();
+      return;
+    }
+
+    if (editingId) {
+      wishes = wishes.map(function (w) {
+        if (w.id !== editingId) return w;
+        return Object.assign({}, w, {
+          name: name,
+          relation: rel,
+          message: msg,
+          photo: pendingPhoto,
+          edited: true
+        });
+      });
+      saveLocalWishes(wishes);
+      stopEdit();
+      renderAll();
+      return;
+    }
+
+    addWishRecord({ name: name, relation: rel, message: msg, photo: pendingPhoto, mine: true });
+    msgInput.value = "";
+    setPhotoPreview("");
+    syncChar();
+    autoGrow();
+  });
+
+  // Initial load
+  loadLikes();
+  wishes = loadLocalWishes();
+  renderAll();
+
+  if (apiUrl && window.fetch) {
+    fetch(apiUrl)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (remote) {
+        if (Array.isArray(remote) && remote.length) {
+          var localById = {};
+          wishes.forEach(function (w) { localById[w.id] = w.mine; });
+          wishes = remote.map(function (w) {
+            return Object.assign({}, w, { mine: !!localById[w.id] });
+          });
+          renderAll();
+        }
+      })
+      .catch(function () {});
   }
 })();
