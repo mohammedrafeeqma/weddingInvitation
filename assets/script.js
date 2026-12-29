@@ -1549,6 +1549,7 @@
 
   var STORAGE_KEY = "ms_guest_wishes_v1";
   var LIKES_KEY = "ms_guest_wish_likes_v1";
+  var OWNERS_KEY = "ms_guest_wish_owners_v1";
   var AVATAR_GRADIENTS = [
     "linear-gradient(135deg, #6f7a45, #4e5731)",
     "linear-gradient(135deg, #b8955a, #8d703b)",
@@ -1590,6 +1591,19 @@
   var editingId = null;
   var wishes = [];
   var likedSet = {};
+  var ownerTokens = {};
+  var remoteAvailable = false;
+
+  function loadOwnerTokens() {
+    try {
+      ownerTokens = JSON.parse(localStorage.getItem(OWNERS_KEY) || "{}") || {};
+    } catch (_) {
+      ownerTokens = {};
+    }
+  }
+  function saveOwnerTokens() {
+    try { localStorage.setItem(OWNERS_KEY, JSON.stringify(ownerTokens)); } catch (_) {}
+  }
 
   function loadLikes() {
     try {
@@ -1743,7 +1757,7 @@
     var likeBtn = document.createElement("button");
     likeBtn.type = "button";
     var liked = !!likedSet[item.id];
-    var likeCount = Number(item.likes || 0) + (liked && !item.likedSynced ? 1 : 0);
+    var likeCount = Number(item.likes || 0) + (liked && !remoteAvailable ? 1 : 0);
     likeBtn.className = "gw-like" + (liked ? " is-liked" : "");
     likeBtn.setAttribute("aria-pressed", liked ? "true" : "false");
     likeBtn.setAttribute("aria-label", liked ? "Unlike wish" : "Like wish");
@@ -1757,9 +1771,26 @@
       likeBtn.appendChild(countTxt);
     }
     likeBtn.addEventListener("click", function () {
-      likedSet[item.id] = !likedSet[item.id];
+      var nextLiked = !likedSet[item.id];
+      var delta = nextLiked ? 1 : -1;
+      likedSet[item.id] = nextLiked;
       saveLikes();
-      renderAll();
+      if (remoteAvailable && apiUrl && window.fetch) {
+        item.likes = Math.max(0, (Number(item.likes) || 0) + delta);
+        renderAll();
+        fetch(apiUrl, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "like", id: item.id, delta: delta })
+        }).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+          if (data && data.wish) {
+            item.likes = data.wish.likes;
+            renderAll();
+          }
+        }).catch(function () {});
+      } else {
+        renderAll();
+      }
     });
     foot.appendChild(likeBtn);
 
@@ -1776,12 +1807,22 @@
       delBtn.className = "gw-act-btn gw-act-btn--del";
       delBtn.textContent = "Delete";
       delBtn.addEventListener("click", function () {
-        wishes = wishes.filter(function (w) { return w.id !== item.id; });
-        delete likedSet[item.id];
+        var delId = item.id;
+        var token = ownerTokens[delId] || "";
+        wishes = wishes.filter(function (w) { return w.id !== delId; });
+        delete likedSet[delId];
+        delete ownerTokens[delId];
         saveLocalWishes(wishes);
         saveLikes();
-        if (editingId === item.id) stopEdit();
+        saveOwnerTokens();
+        if (editingId === delId) stopEdit();
         renderAll();
+        if (remoteAvailable && apiUrl && window.fetch && token) {
+          fetch(apiUrl + "?id=" + encodeURIComponent(delId), {
+            method: "DELETE",
+            headers: { "x-owner-token": token }
+          }).catch(function () {});
+        }
       });
       foot.appendChild(editBtn);
       foot.appendChild(delBtn);
@@ -1909,18 +1950,25 @@
   }
 
   function addWishRecord(data) {
-    var entry = {
-      id: "w_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+    var payload = {
       name: String(data.name || "").trim().slice(0, 60),
       relation: String(data.relation || "").trim().slice(0, 32),
       message: String(data.message || "").trim().slice(0, 500),
-      photo: data.photo || "",
+      photo: data.photo || ""
+    };
+    if (!payload.name || !payload.message) return null;
+
+    var tempEntry = {
+      id: "w_" + Date.now() + "_" + Math.floor(Math.random() * 10000),
+      name: payload.name,
+      relation: payload.relation,
+      message: payload.message,
+      photo: payload.photo,
       likes: 0,
       mine: data.mine !== false,
       createdAt: Date.now()
     };
-    if (!entry.name || !entry.message) return null;
-    wishes.push(entry);
+    wishes.push(tempEntry);
     saveLocalWishes(wishes);
     renderAll();
     scrollToLatest();
@@ -1929,10 +1977,27 @@
       fetch(apiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(entry)
-      }).catch(function () {});
+        body: JSON.stringify(payload)
+      })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (res) {
+          if (res && res.wish && res.wish.id) {
+            remoteAvailable = true;
+            if (res.ownerToken) {
+              ownerTokens[res.wish.id] = res.ownerToken;
+              saveOwnerTokens();
+            }
+            wishes = wishes.map(function (w) {
+              if (w.id !== tempEntry.id) return w;
+              return Object.assign({}, res.wish, { mine: true });
+            });
+            saveLocalWishes(wishes);
+            renderAll();
+          }
+        })
+        .catch(function () {});
     }
-    return entry;
+    return tempEntry;
   }
 
   window.__addGuestWish = function (data) {
@@ -2003,8 +2068,10 @@
     }
 
     if (editingId) {
+      var targetId = editingId;
+      var editToken = ownerTokens[targetId] || "";
       wishes = wishes.map(function (w) {
-        if (w.id !== editingId) return w;
+        if (w.id !== targetId) return w;
         return Object.assign({}, w, {
           name: name,
           relation: rel,
@@ -2016,6 +2083,21 @@
       saveLocalWishes(wishes);
       stopEdit();
       renderAll();
+      if (remoteAvailable && apiUrl && window.fetch && editToken) {
+        fetch(apiUrl, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "edit",
+            id: targetId,
+            ownerToken: editToken,
+            name: name,
+            relation: rel,
+            message: msg,
+            photo: pendingPhoto
+          })
+        }).catch(function () {});
+      }
       return;
     }
 
@@ -2026,8 +2108,9 @@
     autoGrow();
   });
 
-  // Initial load
+  // Initial load: try shared API first, gracefully fall back to localStorage
   loadLikes();
+  loadOwnerTokens();
   wishes = loadLocalWishes();
   renderAll();
 
@@ -2035,11 +2118,10 @@
     fetch(apiUrl)
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (remote) {
-        if (Array.isArray(remote) && remote.length) {
-          var localById = {};
-          wishes.forEach(function (w) { localById[w.id] = w.mine; });
+        if (Array.isArray(remote)) {
+          remoteAvailable = true;
           wishes = remote.map(function (w) {
-            return Object.assign({}, w, { mine: !!localById[w.id] });
+            return Object.assign({}, w, { mine: !!ownerTokens[w.id] });
           });
           renderAll();
         }
