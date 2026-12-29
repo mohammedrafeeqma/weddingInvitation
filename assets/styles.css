@@ -3471,3 +3471,254 @@ main > #da3wa-note { padding-inline: 1.4rem; }
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================
+   Interactive 2D Animated Route Map (How to Reach The Flora)
+   ============================================================ */
+.route-card {
+  position: relative;
+  z-index: 1;
+  max-width: 440px;
+  margin: 24px auto 0;
+  padding: 20px 16px 16px;
+  border: 1.5px solid rgba(184, 149, 90, 0.42);
+  border-radius: 20px;
+  background: linear-gradient(180deg, #fffdf8 0%, #f6efe0 100%);
+  box-shadow: inset 0 0 0 5px rgba(255, 253, 247, 0.8), 0 18px 40px rgba(90, 70, 35, 0.12);
+  text-align: center;
+}
+.route-card__head {
+  margin-bottom: 12px;
+}
+.route-card__eyebrow {
+  margin: 0 0 4px;
+  font-family: 'Cinzel', serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-deep, #8d703b);
+}
+.route-card__title {
+  margin: 0;
+  font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.35rem, 4.6vw, 1.7rem);
+  font-weight: 600;
+  color: var(--olive-deep, #4e5731);
+  line-height: 1.25;
+}
+.route-card__sub {
+  margin: 4px 0 0;
+  font-size: 0.82rem;
+  color: var(--ink-soft, #7a6b53);
+}
+
+.route-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 11px;
+}
+.route-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(184, 149, 90, 0.45);
+  background: #fffdf8;
+  color: var(--ink, #483c29);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.14s ease;
+}
+.route-pill:hover { background: #f5ebd4; }
+.route-pill.is-active {
+  background: linear-gradient(135deg, #6f7a45, #4e5731);
+  border-color: #4e5731;
+  color: #fffdf8;
+  box-shadow: 0 5px 12px rgba(78, 87, 49, 0.25);
+}
+
+.route-map-wrap {
+  position: relative;
+  width: 100%;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(184, 149, 90, 0.45);
+  box-shadow: inset 0 2px 10px rgba(90, 70, 35, 0.08);
+  background: #f3ead5;
+}
+.route-map {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#routePathsLayer path {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.route-base-line {
+  stroke: rgba(184, 149, 90, 0.48);
+  stroke-width: 4.5;
+  stroke-dasharray: 5 5;
+}
+.route-progress-line {
+  stroke: #4e5731;
+  stroke-width: 4.5;
+}
+
+.route-node {
+  cursor: pointer;
+}
+.route-node__halo {
+  fill: rgba(184, 149, 90, 0.18);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.route-node__dot {
+  fill: #fffdf8;
+  stroke: #8d703b;
+  stroke-width: 2;
+  transition: fill 0.2s ease, stroke 0.2s ease, r 0.2s ease;
+}
+.route-node text {
+  font-family: 'Tajawal', sans-serif;
+  font-size: 9.8px;
+  font-weight: 700;
+  fill: #483c29;
+  paint-order: stroke;
+  stroke: rgba(255, 253, 248, 0.92);
+  stroke-width: 2.6px;
+}
+.route-node.is-selected .route-node__halo {
+  opacity: 1;
+  animation: routePulse 2s ease-out infinite;
+}
+.route-node.is-selected .route-node__dot {
+  fill: #b8955a;
+  stroke: #fffdf8;
+}
+
+.route-dest__ring {
+  fill: none;
+  stroke: rgba(184, 149, 90, 0.48);
+  stroke-width: 1.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: routePulse 2.4s ease-out infinite;
+}
+.route-dest__pulse {
+  fill: rgba(111, 122, 69, 0.2);
+}
+.route-dest.is-arrived .route-dest__ring {
+  stroke: #4e5731;
+  animation: routeArriveRing 0.9s ease-out 2;
+}
+.route-spark {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.route-spark.is-on {
+  animation: routeSpark 0.9s ease-out forwards;
+}
+
+@keyframes routePulse {
+  0% { transform: scale(0.75); opacity: 0.9; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+@keyframes routeArriveRing {
+  0% { transform: scale(0.8); opacity: 1; }
+  100% { transform: scale(2.4); opacity: 0; }
+}
+@keyframes routeSpark {
+  0% { opacity: 0; transform: scale(0.4); }
+  35% { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 0; transform: scale(1.45); }
+}
+
+.route-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 253, 248, 0.9);
+  border: 1px solid rgba(184, 149, 90, 0.3);
+  text-align: left;
+}
+.route-info__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.route-info__text strong {
+  font-family: 'Cinzel', serif;
+  font-size: 0.84rem;
+  color: var(--olive-deep, #4e5731);
+}
+.route-info__text span {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink, #483c29);
+}
+.route-info__text small {
+  font-size: 0.72rem;
+  color: var(--ink-soft, #7a6b53);
+}
+.route-info__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.route-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(111, 122, 69, 0.42);
+  background: #fffdf8;
+  color: var(--olive-deep, #4e5731);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.14s ease, background 0.16s ease;
+}
+.route-btn:hover { background: #f2f4e8; }
+.route-btn:active { transform: scale(0.96); }
+.route-btn--gold {
+  border-color: var(--gold-deep, #8d703b);
+  background: linear-gradient(135deg, #cfb276, #b8955a 50%, #8d703b);
+  color: #fffdf8;
+}
+.route-btn--gold:hover { filter: brightness(1.04); }
+
+@media (max-width: 480px) {
+  .route-card {
+    padding: 16px 12px 13px;
+    border-radius: 16px;
+  }
+  .route-pill {
+    padding: 5px 10px;
+    font-size: 0.76rem;
+  }
+  .route-info {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+  .route-info__actions {
+    margin-left: 0;
+    justify-content: center;
+  }
+}

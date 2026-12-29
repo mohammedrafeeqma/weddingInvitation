@@ -2140,3 +2140,181 @@
     gwObserver.observe(gwSec);
   }
 })();
+
+/* ============================================================
+   Interactive 2D Animated Road Map (Kasaragod / Mogral Puthur / Kumbla / Cherkala)
+   Geographically accurate NH-66 -> Vidyanagar -> Madhur Rd -> The Flora.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var card = document.getElementById("routeMapCard");
+  if (!card) return;
+
+  var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var DEST_NAME = "The Flora";
+  var DEST_QUERY = "The+Flora+by+Sunflower+Resort+Arnathod+Junction+Kollya+Madhur";
+
+  var ROUTES = {
+    kasaragod: {
+      label: "Kasaragod",
+      query: "Kasaragod,+Kerala",
+      meta: "🚗 ~8 km · ~18 min drive",
+      note: "Via Vidyanagar → Madhur Road",
+      dur: 2800
+    },
+    mogralputhur: {
+      label: "Mogral Puthur",
+      query: "Mogral+Puthur,+Kasaragod,+Kerala",
+      meta: "🚗 ~6 km · ~12 min drive",
+      note: "Via Mogral Puthur – Madhur Road",
+      dur: 2600
+    },
+    kumbla: {
+      label: "Kumbla",
+      query: "Kumbla,+Kerala",
+      meta: "🚗 ~15 km · ~26 min drive",
+      note: "Via NH-66 → Kasaragod → Vidyanagar → Madhur Rd",
+      dur: 3400
+    },
+    cherkala: {
+      label: "Cherkala",
+      query: "Cherkala,+Kerala",
+      meta: "🚗 ~11 km · ~20 min drive",
+      note: "Via NH-66 → Vidyanagar → Madhur Road",
+      dur: 3100
+    }
+  };
+
+  var baseLine = document.getElementById("routeBaseLine");
+  var progressLine = document.getElementById("routeProgressLine");
+  var vehicle = document.getElementById("routeVehicle");
+  var destGroup = document.getElementById("routeDest");
+  var sparkGroup = document.getElementById("routeArrivalSpark");
+  var infoLabel = document.getElementById("routeInfoLabel");
+  var infoMeta = document.getElementById("routeInfoMeta");
+  var infoNote = document.getElementById("routeInfoNote");
+  var replayBtn = document.getElementById("routeReplayBtn");
+  var dirBtn = document.getElementById("routeDirectionsBtn");
+  var originPills = Array.from(document.querySelectorAll("#routeOriginPills .route-pill"));
+  var mapNodes = Array.from(document.querySelectorAll(".route-node"));
+
+  var activeOrigin = "kasaragod";
+  var rafId = 0;
+
+  function updateUI() {
+    var originData = ROUTES[activeOrigin];
+    originPills.forEach(function (btn) {
+      var on = btn.getAttribute("data-origin") === activeOrigin;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    mapNodes.forEach(function (node) {
+      node.classList.toggle("is-selected", node.getAttribute("data-node") === activeOrigin);
+    });
+    infoLabel.textContent = originData.label + " → " + DEST_NAME;
+    infoMeta.textContent = originData.meta;
+    infoNote.textContent = originData.note;
+    if (dirBtn) {
+      dirBtn.href = "https://www.google.com/maps/dir/?api=1&origin=" + originData.query + "&destination=" + DEST_QUERY + "&travelmode=driving";
+    }
+  }
+
+  function playRoute() {
+    if (rafId) window.cancelAnimationFrame(rafId);
+    var pathEl = document.getElementById("rp-" + activeOrigin);
+    if (!pathEl) return;
+
+    var d = pathEl.getAttribute("d");
+    baseLine.setAttribute("d", d);
+    progressLine.setAttribute("d", d);
+    updateUI();
+
+    destGroup.classList.remove("is-arrived");
+    sparkGroup.classList.remove("is-on");
+
+    var totalLen = pathEl.getTotalLength();
+    progressLine.style.strokeDasharray = totalLen.toFixed(1);
+
+    function placeAt(t) {
+      var dist = Math.max(0, Math.min(totalLen, totalLen * t));
+      var p = pathEl.getPointAtLength(dist);
+      var ahead = pathEl.getPointAtLength(Math.min(totalLen, dist + 2));
+      var behind = pathEl.getPointAtLength(Math.max(0, dist - 2));
+      var angle = Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * (180 / Math.PI);
+      vehicle.setAttribute("transform", "translate(" + p.x.toFixed(1) + ", " + p.y.toFixed(1) + ") rotate(" + angle.toFixed(1) + ")");
+      progressLine.style.strokeDashoffset = (totalLen - dist).toFixed(1);
+    }
+
+    if (REDUCED) {
+      placeAt(1);
+      destGroup.classList.add("is-arrived");
+      return;
+    }
+
+    var duration = ROUTES[activeOrigin].dur || 3200;
+    var start = 0;
+
+    function step(now) {
+      if (!start) start = now;
+      var raw = Math.min(1, (now - start) / duration);
+      var eased = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+      placeAt(eased);
+      if (raw < 1) {
+        rafId = window.requestAnimationFrame(step);
+      } else {
+        rafId = 0;
+        destGroup.classList.add("is-arrived");
+        void sparkGroup.offsetWidth;
+        sparkGroup.classList.add("is-on");
+        infoMeta.textContent = ROUTES[activeOrigin].meta + " · Arrived ✿";
+      }
+    }
+
+    placeAt(0);
+    rafId = window.requestAnimationFrame(step);
+  }
+
+  originPills.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activeOrigin = btn.getAttribute("data-origin") || "kasaragod";
+      playRoute();
+    });
+  });
+  mapNodes.forEach(function (node) {
+    node.addEventListener("click", function () {
+      activeOrigin = node.getAttribute("data-node") || "kasaragod";
+      playRoute();
+    });
+  });
+  if (replayBtn) {
+    replayBtn.addEventListener("click", playRoute);
+  }
+
+  // Initial static frame
+  updateUI();
+  var initPath = document.getElementById("rp-kasaragod");
+  if (initPath) {
+    var d0 = initPath.getAttribute("d");
+    baseLine.setAttribute("d", d0);
+    progressLine.setAttribute("d", d0);
+    var p0 = initPath.getPointAtLength(0);
+    vehicle.setAttribute("transform", "translate(" + p0.x.toFixed(1) + ", " + p0.y.toFixed(1) + ")");
+  }
+
+  // Auto-play smoothly once scrolled into view
+  var autoPlayed = false;
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting || autoPlayed) return;
+        autoPlayed = true;
+        playRoute();
+        io.disconnect();
+      });
+    }, { threshold: 0.35 });
+    io.observe(card);
+  } else {
+    playRoute();
+  }
+})();
