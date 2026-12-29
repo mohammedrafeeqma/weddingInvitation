@@ -3305,8 +3305,169 @@ main > #da3wa-note { padding-inline: 1.4rem; }
   text-align: center;
 }
 
-@media (max-width: 440px) {
-  .gw-meta-row { grid-template-columns: 1fr; }
-  .gw-msg { max-width: 96%; }
-  .gw-thread { max-height: 390px; }
+@media (max-width: 640px) {
+  /* Hide corner floating buttons while interacting with Guest Wishes chat on mobile */
+  body.gw-in-view .utility-btn--top,
+  body.gw-in-view .utility-btn--fullscreen {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: scale(0.85) !important;
+  }
+
+  /* Give the chat card extra horizontal breathing room like a native mobile chat */
+  .gw-section {
+    margin-top: 34px;
+    width: calc(100% + 20px);
+    margin-inline: -10px;
+  }
+  .gw-heading {
+    margin-bottom: 0.9rem;
+    padding-inline: 10px;
+  }
+  .gw-card {
+    border-radius: 18px;
+  }
+
+  /* Compact crisp header */
+  .gw-header {
+    padding: 10px 12px;
+    gap: 9px;
+  }
+  .gw-header__avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 0.7rem;
+  }
+  .gw-status-dot {
+    width: 9px;
+    height: 9px;
+  }
+  .gw-header__info strong {
+    font-size: 0.88rem;
+  }
+  .gw-header__info small {
+    font-size: 0.72rem;
+  }
+  .gw-count-badge {
+    padding: 3px 9px;
+    font-size: 0.7rem;
+  }
+
+  /* Comfortable scrollable chat thread that fits well inside a mobile viewport */
+  .gw-thread {
+    min-height: 170px;
+    max-height: min(50svh, 360px);
+    padding: 12px 10px;
+    gap: 10px;
+  }
+  .gw-day-pill {
+    font-size: 0.68rem;
+    padding: 3px 10px;
+  }
+  .gw-msg {
+    max-width: 93%;
+    gap: 6px;
+  }
+  .gw-avatar {
+    width: 30px;
+    height: 30px;
+    font-size: 0.64rem;
+  }
+  .gw-avatar--host {
+    font-size: 0.56rem;
+  }
+  .gw-bubble {
+    padding: 8px 11px 7px;
+    border-radius: 14px 14px 14px 4px;
+    min-width: 105px;
+  }
+  .gw-msg--mine .gw-bubble {
+    border-radius: 14px 14px 4px 14px;
+  }
+  .gw-name {
+    font-size: 0.78rem;
+  }
+  .gw-pill {
+    font-size: 0.62rem;
+    padding: 1px 6px;
+  }
+  .gw-text {
+    font-size: 1rem;
+    line-height: 1.42;
+  }
+  .gw-foot {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+    margin-top: 5px;
+  }
+  .gw-like,
+  .gw-act-btn {
+    min-height: 28px;
+    padding: 3px 6px;
+    font-size: 0.72rem;
+  }
+  .gw-time {
+    font-size: 0.64rem;
+  }
+
+  /* Single-row horizontal swipe chips (saves ~70px vertical height!) */
+  .gw-chips {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 7px 10px;
+    gap: 6px;
+  }
+  .gw-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .gw-chip {
+    padding: 5px 11px;
+    font-size: 0.74rem;
+  }
+
+  /* Compact, uniform-height, 16px-font composer (prevents iOS Safari auto-zoom!) */
+  .gw-composer {
+    padding: 9px 10px 10px;
+    gap: 7px;
+  }
+  .gw-meta-row {
+    grid-template-columns: 1.25fr 1fr;
+    gap: 6px;
+  }
+  #da3wa-rsvp .gw-composer input[type="text"],
+  #da3wa-rsvp .gw-composer select {
+    height: 40px !important;
+    min-height: 40px !important;
+    padding: 0 10px !important;
+    font-size: 16px !important;
+    line-height: 40px !important;
+    border-radius: 10px !important;
+  }
+  .gw-input-row {
+    gap: 6px;
+  }
+  .gw-icon-btn,
+  .gw-send-btn {
+    width: 40px;
+    height: 40px;
+  }
+  #da3wa-rsvp .gw-input-row textarea {
+    min-height: 40px !important;
+    max-height: 96px !important;
+    padding: 8px 12px !important;
+    font-size: 16px !important;
+    line-height: 1.35 !important;
+  }
+  .gw-privacy-note {
+    font-size: 0.65rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .gw-meta-row {
+    grid-template-columns: 1fr;
+  }
 }

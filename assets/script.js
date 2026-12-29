@@ -2128,4 +2128,15 @@
       })
       .catch(function () {});
   }
+
+  // Hide corner floating buttons on mobile while Guest Wishes chat is in view
+  var gwSec = byId("guestWishesSection");
+  if (gwSec && "IntersectionObserver" in window) {
+    var gwObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        document.body.classList.toggle("gw-in-view", entry.isIntersecting);
+      });
+    }, { threshold: 0.12 });
+    gwObserver.observe(gwSec);
+  }
 })();
