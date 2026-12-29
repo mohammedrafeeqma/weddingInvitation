@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0" />
+    <meta name="theme-color" content="#0C0804" />
+    <meta name="description" content="Mufeed &amp; Shimna — Wedding Celebration Digital Invitation — Monday, 19 April 2027 (12 Dul Qa'dha), 5:00 PM at The Flora by Sunflower Resort, Arnathod Junction, Kollya Madhur." />
+    <title>Mufeed &amp; Shimna — Scent of Jasmine — Digital Invitation</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Aref+Ruqaa:wght@400;700&family=Beau+Rivage&family=Cinzel:wght@400;600;700;800&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:wght@400;500;700&family=Great+Vibes&family=Italianno&family=Lalezar&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Tajawal:wght@400;500;700;800&display=swap"
+    />
+    <link rel="stylesheet" href="assets/styles.css" />
+  </head>
+  <body class="locked">
+    <!-- Hidden SVG Symbol Sprite -->
+    <svg class="sprite" aria-hidden="true" focusable="false">
+      <defs>
+        <radialGradient id="yjPetalFill" cx="50%" cy="92%" r="96%">
+          <stop offset="0" stop-color="#fff0c9" />
+          <stop offset=".42" stop-color="#ffffff" />
+          <stop offset="1" stop-color="#f1e9d8" />
+        </radialGradient>
+        <linearGradient id="yjLeafFill" x1="0%" y1="100%" x2="0%" y2="0%">
+          <stop offset="0" stop-color="#566131" />
+          <stop offset="55%" stop-color="#6f7a45" />
+          <stop offset="100%" stop-color="#879458" />
+        </linearGradient>
+        <path id="yjPetal" d="M0-4C10-10 14-32 4-44C1-47-3-47-6-43C-14-30-9-10 0-4Z" />
+        <symbol id="yjFlower" viewBox="-50 -50 100 100">
+          <g fill="url(#yjPetalFill)" stroke="#d9cba8" stroke-width="1.4">
+            <use href="#yjPetal" />
+            <use href="#yjPetal" transform="rotate(72)" />
+            <use href="#yjPetal" transform="rotate(144)" />
+            <use href="#yjPetal" transform="rotate(216)" />
+            <use href="#yjPetal" transform="rotate(288)" />
+          </g>
+          <circle r="6.5" fill="#f1cd72" />
+          <circle r="2.8" fill="#c1923a" />
+        </symbol>
+        <symbol id="yjLeaf" viewBox="-12 -52 24 54">
+          <path d="M0 0C-10 -12 -11 -34 0 -50C11 -34 10 -12 0 0Z" fill="url(#yjLeafFill)" stroke="#4e5731" stroke-width="0.9" />
+          <path d="M0 -2L0 -42" stroke="#dce2c4" stroke-width="0.9" stroke-linecap="round" opacity="0.5" />
+        </symbol>
+      </defs>
+    </svg>
+
+    <!-- Background Nasheed Audio -->
+    <audio id="da3wa-audio" src="assets/wedding-nasheed.mp3" loop preload="auto"></audio>
+
+    <!-- Floating Ambient Jasmine Petals -->
+    <div class="jasmine-drift" id="pageDrift" aria-hidden="true"></div>
+
+    <!-- Entrance Gate: Knock Three Times to Open -->
+    <section class="gate" id="gate" role="dialog" aria-modal="true" aria-label="Opening the invitation">
+      <video
+        class="gate__video"
+        id="entranceVideo"
+        playsinline
+        webkit-playsinline
+        preload="auto"
+        poster="assets/entrance-poster.jpg"
+        disablepictureinpicture
+      >
+        <source src="assets/entrance.mp4" type="video/mp4" />
+      </video>
+      <div class="gate__shade" aria-hidden="true"></div>
+      <div class="gate__seam" aria-hidden="true"></div>
+      <div class="gate__glow" id="gateGlow" aria-hidden="true"></div>
+      <div class="gate__motes motes" id="gateMotes" aria-hidden="true"></div>
+      <div class="gate__petals" id="gatePetals" aria-hidden="true"></div>
+
+      <div class="gate__ui" id="gateUi">
+        <div class="gate__top">
+          <p class="gate__bismillah gate-in" dir="rtl" lang="ar">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيمِ</p>
+          <p class="gate__kicker gate-in">Wedding Invitation</p>
+          <h1 class="gate__knock-title gate-in">Knock Three Times to Open</h1>
+        </div>
+
+        <div class="gate__action gate-in">
+          <p class="gate__hint" id="knockHint">Knock on the jasmine door</p>
+          <div class="knocks" aria-hidden="true">
+            <span class="knocks__dot">
+              <svg viewBox="-50 -50 100 100"><use href="#yjFlower" x="-50" y="-50" width="100" height="100"></use></svg>
+            </span>
+            <span class="knocks__dot">
+              <svg viewBox="-50 -50 100 100"><use href="#yjFlower" x="-50" y="-50" width="100" height="100"></use></svg>
+            </span>
+            <span class="knocks__dot">
+              <svg viewBox="-50 -50 100 100"><use href="#yjFlower" x="-50" y="-50" width="100" height="100"></use></svg>
+            </span>
+          </div>
+          <button class="gate__knock" id="knockBtn" type="button">Knock on the door</button>
+          <div class="gate__progress" aria-hidden="true"><span id="gateProgress"></span></div>
+        </div>
+      </div>
+
+      <div class="gate__taps" id="gateTaps" aria-hidden="true"></div>
+      <div class="gate__flash" aria-hidden="true"></div>
+    </section>
+
+    <!-- Main Invitation -->
+    <main class="invite" id="invite" aria-hidden="true">
+      <!-- 0. Hero Colonnade -->
+      <header class="hero" id="hero">
+        <div class="hero__bg" id="heroBg">
+          <img
+            class="hero__image"
+            id="heroImage"
+            src="assets/hero-poster.webp"
+            alt="A Roman colonnade of marble columns wrapped in white jasmine, with steps rising towards the light"
+            fetchpriority="high"
+          />
+          <video
+            class="hero__video"
+            id="heroVid"
+            muted
+            loop
+            playsinline
+            webkit-playsinline
+            preload="none"
+            disablepictureinpicture
+            aria-hidden="true"
+          >
+            <source src="assets/hero-loop.mp4" type="video/mp4" />
+          </video>
+        </div>
+        <div class="hero__rays" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="hero__veil" aria-hidden="true"></div>
+        <div class="hero__scent" id="heroScent" aria-hidden="true"></div>
+        <div class="motes hero__motes" id="heroMotes" aria-hidden="true"></div>
+        <div class="jasmine-rain" id="heroJasmine" aria-hidden="true"></div>
+        <div class="hero__burst" id="heroBurst" aria-hidden="true"></div>
+
+        <div class="hero__copy" id="heroCopy">
+          <div class="hero__accent-bar hero-reveal" aria-hidden="true"></div>
+          <div class="hero__bismillah-wrap hero-reveal">
+            <p class="hero__bismillah-arabic" id="heroBismillah" dir="rtl" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+          </div>
+          <p class="hero__bismillah-sub hero-reveal">In the name of Allah, the most beneficial, and the most merciful.</p>
+
+          <div class="hero__flourish hero-reveal" aria-hidden="true">
+            <svg viewBox="0 0 240 24" focusable="false">
+              <path d="M12 12 H88" stroke="#707b46" stroke-width="1.3" stroke-linecap="round"></path>
+              <ellipse cx="32" cy="7.5" rx="7.5" ry="2.6" fill="#707b46" transform="rotate(-18 32 7.5)"></ellipse>
+              <ellipse cx="52" cy="6.5" rx="8" ry="2.8" fill="#707b46" transform="rotate(-15 52 6.5)"></ellipse>
+              <ellipse cx="72" cy="7" rx="7.5" ry="2.6" fill="#707b46" transform="rotate(-12 72 7)"></ellipse>
+              <ellipse cx="42" cy="16.5" rx="7.5" ry="2.6" fill="#5e6837" transform="rotate(15 42 16.5)"></ellipse>
+              <ellipse cx="62" cy="17" rx="8" ry="2.8" fill="#5e6837" transform="rotate(12 62 17)"></ellipse>
+              <g transform="translate(120, 12) scale(0.24)">
+                <use href="#yjFlower" x="-50" y="-50" width="100" height="100"></use>
+              </g>
+              <path d="M152 12 H228" stroke="#707b46" stroke-width="1.3" stroke-linecap="round"></path>
+              <ellipse cx="168" cy="7" rx="7.5" ry="2.6" fill="#707b46" transform="rotate(12 168 7)"></ellipse>
+              <ellipse cx="188" cy="6.5" rx="8" ry="2.8" fill="#707b46" transform="rotate(15 188 6.5)"></ellipse>
+              <ellipse cx="208" cy="7.5" rx="7.5" ry="2.6" fill="#707b46" transform="rotate(18 208 7.5)"></ellipse>
+              <ellipse cx="178" cy="17" rx="8" ry="2.8" fill="#5e6837" transform="rotate(-12 178 17)"></ellipse>
+              <ellipse cx="198" cy="16.5" rx="7.5" ry="2.6" fill="#5e6837" transform="rotate(-15 198 16.5)"></ellipse>
+            </svg>
+          </div>
+
+          <p class="hero__family-invite-title hero-reveal">Together with their families</p>
+          <p class="hero__family-invite-desc hero-reveal" id="heroSub">We joyfully invite you to
+their wedding celebration on</p>
+
+          <div class="hero__couple-names hero-reveal" id="heroCoupleNames">
+            <h1 class="hero__name hero__name--groom" id="heroGroom">Mufeed</h1>
+            <span class="hero__with-word">and</span>
+            <h1 class="hero__name hero__name--bride" id="heroBride">Shimna</h1>
+          </div>
+
+          <div class="hero__flourish hero-reveal" aria-hidden="true">
+            <svg viewBox="0 0 240 24" focusable="false">
+              <path d="M12 12 H88" stroke="#707b46" stroke-width="1.3" stroke-linecap="round"></path>
+              <ellipse cx="32" cy="7.5" rx="7.5" ry="2.6" fill="#707b46" transform="rotate(-18 32 7.5)"></ellipse>
+              <ellipse cx="52" cy="6.5" rx="8" ry="2.8" fill="#707b46" transform="rotate(-15 52 6.5)"></ellipse>
+              <ellipse cx="72" cy="7" rx="7.5" ry="2.6" fill="#707b46" transform="rotate(-12 72 7)"></ellipse>
+              <ellipse cx="42" cy="16.5" rx="7.5" ry="2.6" fill="#5e6837" transform="rotate(15 42 16.5)"></ellipse>
+              <ellipse cx="62" cy="17" rx="8" ry="2.8" fill="#5e6837" transform="rotate(12 62 17)"></ellipse>
+              <g transform="translate(120, 12) scale(0.24)">
+                <use href="#yjFlower" x="-50" y="-50" width="100" height="100"></use>
+              </g>
+              <path d="M152 12 H228" stroke="#707b46" stroke-width="1.3" stroke-linecap="round"></path>
+              <ellipse cx="168" cy="7" rx="7.5" ry="2.6" fill="#707b46" transform="rotate(12 168 7)"></ellipse>
+              <ellipse cx="188" cy="6.5" rx="8" ry="2.8" fill="#707b46" transform="rotate(15 188 6.5)"></ellipse>
+              <ellipse cx="208" cy="7.5" rx="7.5" ry="2.6" fill="#707b46" transform="rotate(18 208 7.5)"></ellipse>
+              <ellipse cx="178" cy="17" rx="8" ry="2.8" fill="#5e6837" transform="rotate(-12 178 17)"></ellipse>
+              <ellipse cx="198" cy="16.5" rx="7.5" ry="2.6" fill="#5e6837" transform="rotate(-15 198 16.5)"></ellipse>
+            </svg>
+          </div>
+
+          <div class="hero__date-band hero-reveal" aria-label="Wedding date and time">
+            <span class="hero__date-side">MONDAY</span>
+            <div class="hero__date-center">
+              <span class="hero__date-day">19</span>
+              <span class="hero__date-month">APRIL 2027</span>
+              <span class="hero__date-hijri">(12 DUL QA'DHA)</span>
+            </div>
+            <span class="hero__date-side">5:00 PM</span>
+          </div>
+        </div>
+
+        <button class="hero__hint hero-reveal" id="jasmineHint" type="button">✿ Scatter the jasmine</button>
+        <div class="hero__scroll hero-reveal" aria-hidden="true">
+          <span>Scroll down</span>
+          <i class="hero__scroll-line"></i>
+        </div>
+      </header>
+
+      <!-- 1. Quranic Verse & Blessing -->
+      <section class="page intro reveal-section" id="invitation">
+        <img class="orn orn--sprig" src="assets/sprig.webp" alt="" aria-hidden="true" loading="lazy" />
+        <div class="section-heading">
+          <p class="section-eyebrow">With God's blessing</p>
+          <h2>A story scented with jasmine</h2>
+        </div>
+        <div class="arch" id="introArch">
+          <svg class="arch__vine vine" id="archVine" viewBox="0 0 360 140" preserveAspectRatio="xMidYMin meet" aria-hidden="true" focusable="false">
+            <path class="vine__stem vine__main-stem" d="M14 136 C 18 70, 70 18, 180 14 C 290 18, 342 70, 346 136"></path>
+          </svg>
+          <div class="arch__inner">
+            <div class="portrait" id="portraitBox" hidden>
+              <img id="portraitImage" alt="Couple portrait" />
+            </div>
+            <p class="verse-arabic" id="verseArabic" dir="rtl" lang="ar" style="font-family: 'Amiri', serif; font-size: clamp(1.25rem, 4.2vw, 1.65rem); color: var(--gold-deep, #8d703b); line-height: 1.8; margin-bottom: 0.5rem; text-align: center; font-weight: 600;">
+              وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً
+            </p>
+            <p class="verse" id="verseText" style="margin-bottom: 0.35rem; font-family: 'Cormorant Garamond', serif; font-size: clamp(1.05rem, 3.2vw, 1.35rem); font-style: italic; line-height: 1.6; color: var(--ink, #483c29); text-align: center;">
+              And among His signs is that He created for you spouses from among yourselves, that you may find tranquillity in them and He has placed between you love and mercy.
+            </p>
+            <p class="verse-cite" style="font-family: 'Cinzel', serif; font-size: 0.85rem; color: var(--ink-soft, #7a6b53); letter-spacing: 0.08em; margin-bottom: 1.2rem; text-align: center; font-weight: 600;">
+              — Surah Ar-Rum (30:21) —
+            </p>
+            <span class="divider" aria-hidden="true">
+              <i></i>
+              <svg viewBox="-50 -50 100 100"><use href="#yjFlower" x="-50" y="-50" width="100" height="100"></use></svg>
+              <i></i>
+            </span>
+            <p class="invitation-text verse-matching-font" id="invitationText">
+              May Allah(SWT) bless them, surround them with good health and happiness, and shower His blessings upon them as they begin their new journey together. Ameen.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. The Pillars of Our Homes -->
+      <section class="page families reveal-section" id="familiesSection">
+        <div class="pillars-card">
+          <div class="pillars-card__meander" aria-hidden="true"></div>
+          <p class="pillars-card__eyebrow">✿ The pillars of our homes ✿</p>
+          <p class="pillars-card__ar" dir="rtl" lang="ar">تَتَشَرَّفُ العَائِلَتَانِ بِدَعْوَتِكُمْ</p>
+          <p class="pillars-card__sub">TOGETHER WITH THEIR FAMILIES</p>
+          <div class="pillars-card__box">
+            <p class="pillars-card__name">Mufeed</p>
+          </div>
+          <div class="pillars-card__with" aria-hidden="true"><i></i><span>and</span><i></i></div>
+          <div class="pillars-card__box">
+            <p class="pillars-card__name">Shimna</p>
+          </div>
+          <div class="pillars-card__meander pillars-card__meander--bottom" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- 3. Date & Venue -->
+      <section class="page details reveal-section">
+        <div class="section-heading">
+          <p class="section-eyebrow">Where we will meet</p>
+          <h2>Date &amp; Venue</h2>
+        </div>
+        <div class="tablets-wrap">
+          <div class="tablet tablet--event">
+            <span class="tablet__nail tablet__nail--a" aria-hidden="true"></span>
+            <span class="tablet__nail tablet__nail--b" aria-hidden="true"></span>
+            <div class="tablet__event-badge" style="text-align: center; margin-bottom: 14px;">
+              <span style="display: inline-block; padding: 4px 18px; border-radius: 999px; background: rgba(111, 122, 69, 0.12); border: 1.5px solid var(--olive, #6f7a45); color: var(--olive-deep, #4e5731); font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;">Wedding Celebration</span>
+            </div>
+            <div class="detail-row">
+              <span class="detail-row__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M7 3v3m10-3v3M4.5 9h15M6 5h12a2 2 0 0 1 2 2v12H4V7a2 2 0 0 1 2-2Z"></path></svg>
+              </span>
+              <div>
+                <small>Date &amp; Time</small>
+                <strong id="eventDate">Monday, 19 April 2027</strong>
+                <p id="eventTime">5:00 PM · (12 Dul Qa'dha)</p>
+              </div>
+            </div>
+            <span class="tablet__rule" aria-hidden="true"></span>
+            <div class="detail-row">
+              <span class="detail-row__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 21s7-5.3 7-12a7 7 0 1 0-14 0c0 6.7 7 12 7 12Z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>
+              </span>
+              <div>
+                <small>Venue</small>
+                <strong id="eventVenue">The Flora by Sunflower Resort</strong>
+                <p id="eventAddr">Arnathod Junction, Kollya Madhur.</p>
+              </div>
+            </div>
+            <a class="gold-button" id="eventMapButton" href="https://www.google.com/maps/search/?api=1&amp;query=The+Flora+by+Sunflower+Resort+Arnathod+Junction+Kollya+Madhur" target="_blank" rel="noopener">View Venue Location on Map <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <img class="orn orn--bush" src="assets/bush.webp" alt="" aria-hidden="true" loading="lazy" />
+      </section>
+
+      <!-- 4. Countdown Sundial -->
+      <section class="sundial-sec reveal-section" id="countdownSection">
+        <div class="sundial-sec__light" aria-hidden="true"></div>
+        <div class="motes sundial-sec__motes" id="dialMotes" aria-hidden="true"></div>
+        <div class="section-heading">
+          <p class="section-eyebrow">The sun counts the days for us</p>
+          <h2>Until the celebration</h2>
+        </div>
+        <div class="sundial" aria-hidden="true">
+          <svg viewBox="-120 -120 240 240" focusable="false">
+            <defs>
+              <radialGradient id="dialStone" cx="42%" cy="36%" r="74%">
+                <stop offset="0" stop-color="#fffdf7" />
+                <stop offset=".7" stop-color="#f1e8d8" />
+                <stop offset="1" stop-color="#ddcdb0" />
+              </radialGradient>
+              <linearGradient id="dialShadow" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#5b4a2e" stop-opacity=".5" />
+                <stop offset="1" stop-color="#5b4a2e" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <circle r="114" fill="url(#dialStone)" stroke="#cbb48a" stroke-width="2"></circle>
+            <circle r="100" fill="none" stroke="#c9ad7a" stroke-width="1" opacity=".7"></circle>
+            <circle r="70" fill="none" stroke="#c9ad7a" stroke-width=".8" opacity=".55" stroke-dasharray="2 5"></circle>
+            <g id="dialNumerals" class="sundial__numerals"></g>
+            <g class="sundial__shadow" id="dialShadowHand">
+              <path d="M0 0 L-9 -94 L9 -94 Z" fill="url(#dialShadow)"></path>
+            </g>
+            <g class="sundial__gnomon">
+              <path d="M0 4 L-5 -52 L5 -52 Z" fill="#b8955a"></path>
+              <circle r="9" fill="#c9a764" stroke="#9c7d44" stroke-width="1.5"></circle>
+            </g>
+            <use href="#yjFlower" x="-9" y="-9" width="18" height="18"></use>
+          </svg>
+        </div>
+        <div class="countdown" id="countdown" aria-live="polite">
+          <div><strong id="cdDays">00</strong><span>Days</span></div>
+          <div><strong id="cdHours">00</strong><span>Hours</span></div>
+          <div><strong id="cdMinutes">00</strong><span>Minutes</span></div>
+          <div><strong id="cdSeconds">00</strong><span>Seconds</span></div>
+        </div>
+        <p class="countdown__arrived" id="countdownArrived" hidden>The wedding day is here ✿</p>
+        <p class="roman sundial-sec__roman" id="dialRoman" dir="ltr" lang="la">XIX · IV · MMXXVII</p>
+      </section>
+
+      <!-- 5. Best Compliments and Wishes -->
+      <section class="page program compliments-sec reveal-section" id="programSection">
+        <div class="section-meander-bar top" aria-hidden="true"></div>
+        <div class="compliments-header">
+          <div class="compliments-header-lotus"><i></i><span>✤</span><i></i></div>
+          <h2 class="compliments-title">✿ Best compliments and wishes from ✿</h2>
+          <div class="compliments-flourish-divider" aria-hidden="true">
+            <svg viewBox="0 0 160 20" focusable="false">
+              <path d="M10 10 Q 50 16, 75 10 Q 80 8, 85 10 Q 110 16, 150 10" stroke="#b8955a" fill="none" stroke-width="1.3"></path>
+              <polygon points="80,5 83,10 80,15 77,10" fill="#8d703b"></polygon>
+            </svg>
+          </div>
+        </div>
+        <div class="timeline-wrap compliments-timeline-wrap" id="timelineWrap">
+          <svg class="timeline__vine compliments-vine" id="timelineVine" aria-hidden="true" focusable="false"></svg>
+          <div class="compliments-timeline" id="programList">
+            <div class="compliment-item">
+              <div class="compliment-card-pill">
+                <span class="compliment-name">Mufeed's Family</span>
+                <div class="compliment-card-rule"><i></i><span>✤</span><i></i></div>
+              </div>
+            </div>
+            <div class="compliment-item">
+              <div class="compliment-card-pill">
+                <span class="compliment-name">Shimna's Family</span>
+                <div class="compliment-card-rule"><i></i><span>✤</span><i></i></div>
+              </div>
+            </div>
+            <div class="compliment-item">
+              <div class="compliment-card-pill">
+                <span class="compliment-name">Dear Relatives &amp; Friends</span>
+                <div class="compliment-card-rule"><i></i><span>✤</span><i></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="section-meander-bar bottom" aria-hidden="true"></div>
+      </section>
+
+      <!-- 6. Kind Reminders -->
+      <section class="page notes reveal-section" id="notesSection">
+        <div class="section-heading">
+          <p class="section-eyebrow">For our beloved guests</p>
+          <h2>Kind Reminders</h2>
+        </div>
+        <section id="da3wa-note" dir="ltr">
+          <div class="hn-card">
+            <span class="hn-bell" aria-hidden="true">🔔</span>
+            <span class="hn-kick">An Important Note</span>
+            <p class="hn-text">Little Ones Are Most Welcome</p>
+            <p style="font-size:0.92rem; color:var(--ink-soft); margin:6px 0 0; font-family:var(--font-body);">We look forward to celebrating with you and your little ones</p>
+          </div>
+        </section>
+        <ul class="notes__list" id="notesList"></ul>
+      </section>
+
+      <!-- 7. A Bud Keeping a Secret -->
+      <section class="page secret reveal-section" id="secretSection">
+        <div class="section-meander-bar top" aria-hidden="true"></div>
+        <div class="section-heading">
+          <p class="section-eyebrow" style="font-family: 'Cinzel', serif; letter-spacing: 0.14em; color: #7a6b53; font-size: 0.86rem; text-transform: uppercase;">✿ A whisper from the couple ✿</p>
+          <h2 style="font-family: 'Cormorant Garamond', 'Playfair Display', serif; font-style: italic; font-size: clamp(1.8rem, 5.5vw, 2.5rem); color: #4e5731; font-weight: 600; margin: 4px 0 8px;">A bud keeping a secret</h2>
+          <div class="compliments-header-lotus" style="width: 100px; margin: 0 auto 1.4rem;"><i></i><span>✤</span><i></i></div>
+        </div>
+        <div class="bud" id="budBox">
+          <button class="bud__button" id="budButton" type="button" aria-label="Press and hold the bud until it blooms">
+            <svg class="bud__ring" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+              <circle class="bud__ring-track" cx="60" cy="60" r="54"></circle>
+              <circle class="bud__ring-fill" id="budRing" cx="60" cy="60" r="54"></circle>
+            </svg>
+            <svg class="bud__flower" id="budFlower" viewBox="-50 -50 100 100" aria-hidden="true" focusable="false">
+              <g class="bud__petals" fill="url(#yjPetalFill)" stroke="#e0d2b2" stroke-width="1.3">
+                <use href="#yjPetal" class="bud__petal" style="--r:0deg"></use>
+                <use href="#yjPetal" class="bud__petal" style="--r:72deg"></use>
+                <use href="#yjPetal" class="bud__petal" style="--r:144deg"></use>
+                <use href="#yjPetal" class="bud__petal" style="--r:216deg"></use>
+                <use href="#yjPetal" class="bud__petal" style="--r:288deg"></use>
+              </g>
+              <g class="bud__heart">
+                <circle r="6.5" fill="#f1cd72"></circle>
+                <circle r="2.8" fill="#c1923a"></circle>
+              </g>
+            </svg>
+          </button>
+          <p class="bud__caption" id="budCaption">Press and hold the bud until it blooms</p>
+          <div class="bud__message" id="budMessage" aria-live="polite">
+            <div class="secret-cartouche">
+              <div class="secret-cartouche__corner top-left" aria-hidden="true">
+                <svg viewBox="-50 -50 100 100"><use href="#yjFlower" x="-50" y="-50" width="100" height="100"></use></svg>
+              </div>
+              <div class="secret-cartouche__corner bottom-right" aria-hidden="true">
+                <svg viewBox="-50 -50 100 100"><use href="#yjFlower" x="-50" y="-50" width="100" height="100"></use></svg>
+              </div>
+              <div class="secret-cartouche__filigree top" aria-hidden="true">
+                <svg viewBox="0 0 140 24" style="width: 130px; height: 22px;">
+                  <path d="M10 18 Q 40 24, 70 10 Q 100 24, 130 18" stroke="#b8955a" fill="none" stroke-width="1.3"></path>
+                  <polygon points="70,5 73,10 70,15 67,10" fill="#8d703b"></polygon>
+                  <circle cx="45" cy="18" r="1.8" fill="#b8955a"></circle>
+                  <circle cx="95" cy="18" r="1.8" fill="#b8955a"></circle>
+                </svg>
+              </div>
+              <p class="bud__whisper" id="budWhisper">When two hearts
+becomes one,
+written by fate
+blessed by Allah.</p>
+              <div class="secret-cartouche__filigree bottom" aria-hidden="true">
+                <svg viewBox="0 0 140 24" style="width: 130px; height: 22px; transform: scaleY(-1);">
+                  <path d="M10 18 Q 40 24, 70 10 Q 100 24, 130 18" stroke="#b8955a" fill="none" stroke-width="1.3"></path>
+                  <polygon points="70,5 73,10 70,15 67,10" fill="#8d703b"></polygon>
+                  <circle cx="45" cy="18" r="1.8" fill="#b8955a"></circle>
+                  <circle cx="95" cy="18" r="1.8" fill="#b8955a"></circle>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="section-meander-bar bottom" aria-hidden="true"></div>
+      </section>
+
+      <!-- 8. Visual Save the Date Calendar -->
+      <section class="visual-cal-section reveal-section" id="visualCalSection">
+        <div class="visual-cal-card">
+          <h3 class="vcal-header-title">Save the Date</h3>
+          <p class="vcal-header-month">APRIL 2027</p>
+          <div class="vcal-grid">
+            <span class="vcal-wd">Sun</span>
+            <span class="vcal-wd">Mon</span>
+            <span class="vcal-wd">Tue</span>
+            <span class="vcal-wd">Wed</span>
+            <span class="vcal-wd">Thu</span>
+            <span class="vcal-wd">Fri</span>
+            <span class="vcal-wd">Sat</span>
+            <span class="vcal-cell is-empty"></span>
+            <span class="vcal-cell is-empty"></span>
+            <span class="vcal-cell is-empty"></span>
+            <span class="vcal-cell is-empty"></span>
+            <span class="vcal-cell">1</span>
+            <span class="vcal-cell">2</span>
+            <span class="vcal-cell">3</span>
+            <span class="vcal-cell">4</span>
+            <span class="vcal-cell">5</span>
+            <span class="vcal-cell">6</span>
+            <span class="vcal-cell">7</span>
+            <span class="vcal-cell">8</span>
+            <span class="vcal-cell">9</span>
+            <span class="vcal-cell">10</span>
+            <span class="vcal-cell">11</span>
+            <span class="vcal-cell">12</span>
+            <span class="vcal-cell">13</span>
+            <span class="vcal-cell">14</span>
+            <span class="vcal-cell">15</span>
+            <span class="vcal-cell">16</span>
+            <span class="vcal-cell">17</span>
+            <span class="vcal-cell">18</span>
+            <div class="vcal-cell vcal-heart-cell">
+              <svg viewBox="0 0 40 40" aria-hidden="true">
+                <path d="M20,35 C18,33 5,22 5,13.5 C5,8 9.5,4 15,4 C17.8,4 20,5.8 20,5.8 C20,5.8 22.2,4 25,4 C30.5,4 35,8 35,13.5 C35,22 22,33 20,35 Z"></path>
+              </svg>
+              <span>19</span>
+            </div>
+            <span class="vcal-cell">20</span>
+            <span class="vcal-cell">21</span>
+            <span class="vcal-cell">22</span>
+            <span class="vcal-cell">23</span>
+            <span class="vcal-cell">24</span>
+            <span class="vcal-cell">25</span>
+            <span class="vcal-cell">26</span>
+            <span class="vcal-cell">27</span>
+            <span class="vcal-cell">28</span>
+            <span class="vcal-cell">29</span>
+            <span class="vcal-cell">30</span>
+          </div>
+          <p class="vcal-inshallah" lang="ar">إن شاء الله</p>
+        </div>
+      </section>
+
+      <!-- 9. Tear-Off Calendar Event Card & Google Calendar Link -->
+      <section id="da3wa-cal" dir="ltr">
+        <p class="cal-title">Save the Date ✿</p>
+        <div class="cal-solo">
+          <div class="cal">
+            <div class="cal-top cal-top--nikah">April 2027</div>
+            <div class="cal-body">
+              <div class="cal-wd">Monday · Wedding Celebration</div>
+              <div class="cal-day cal-day--nikah">19</div>
+              <div class="cal-time">5:00 PM · (12 Dul Qa'dha)</div>
+            </div>
+            <div class="cal-foot">
+              <p class="cal-cap">📲 Add Event to Google Calendar</p>
+              <div class="cal-btns">
+                <a
+                  href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Wedding+Celebration+%E2%80%94+Mufeed+%26+Shimna&amp;dates=20270419T170000/20270419T210000&amp;ctz=Asia/Kolkata&amp;location=The+Flora+by+Sunflower+Resort,+Arnathod+Junction,+Kollya+Madhur&amp;details=Wedding+Celebration+of+Mufeed+%26+Shimna+(12+Dul+Qa%27dha)."
+                  target="_blank"
+                  rel="noopener"
+                >Add to Google Calendar</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. RSVP & Duas for the Newlyweds -->
+      <section id="da3wa-rsvp" dir="ltr">
+        <div class="rsvp-card" id="da3wa-rsvp-card">
+          <div class="orn-line" aria-hidden="true"><i></i><b>✿</b><i></i></div>
+          <div id="da3wa-form-wrap">
+            <h3>RSVP</h3>
+            <p class="sub">We'd be delighted to know you're coming</p>
+            <form id="da3wa-rsvp-form">
+              <label for="guestNameInput">Your Name</label>
+              <input id="guestNameInput" name="guest_name" required maxlength="80" placeholder="Your name" />
+              <label>Will you attend?</label>
+              <div class="pills" id="da3wa-att">
+                <button type="button" class="pill" data-v="yes" aria-pressed="true">Yes</button>
+                <button type="button" class="pill" data-v="no" aria-pressed="false">No</button>
+                <button type="button" class="pill" data-v="maybe" aria-pressed="false">Maybe</button>
+              </div>
+              <label>Number of guests joining you (besides yourself — 0 if you're coming alone)</label>
+              <div class="step" id="da3wa-step">
+                <button type="button" id="da3wa-minus" aria-label="Decrease guest count">−</button>
+                <span id="da3wa-guests">0</span>
+                <button type="button" id="da3wa-plus" aria-label="Increase guest count">+</button>
+              </div>
+              <label for="guestMessageInput">A word for the newlyweds 💌</label>
+              <textarea id="guestMessageInput" name="message" rows="2" maxlength="300" placeholder="Write your wishes for the newlyweds..."></textarea>
+              <button class="send" type="submit">Send RSVP via WhatsApp 💬</button>
+              <div class="err" id="da3wa-err"></div>
+            </form>
+          </div>
+        </div>
+
+        <div class="wishes" id="da3wa-wishes" hidden>
+          <div class="wishes-h"><h3>Warm Wishes ✿</h3></div>
+          <div class="wish-list" id="da3wa-wish-list"></div>
+        </div>
+
+        <div class="duas-section">
+          <div class="duas-h">
+            <p class="section-eyebrow">Prayers &amp; Blessings</p>
+            <h3>Duas for the Newlyweds ✿</h3>
+          </div>
+          <div class="duas-list">
+            <div class="dua-card">
+              <div class="dua-badge">Prophetic Sunnah Dua</div>
+              <p class="dua-arabic">بَارَكَ اللَّهُ لَكَ وَبَارَكَ عَلَيْكَ وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
+              <p class="dua-translit">“Bārak-Allāhu laka, wa bāraka 'alayka, wa jama'a baynakumā fī khayr”</p>
+              <p class="dua-meaning">“May Allah bless you, shower His blessings upon you, and unite you both in goodness and happiness.”</p>
+              <span class="dua-source">— Sunan Abi Dawud</span>
+            </div>
+
+            <div class="dua-card">
+              <div class="dua-badge">Quranic Blessing · Surah Al-Furqan (25:74)</div>
+              <p class="dua-arabic">رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا</p>
+              <p class="dua-translit">“Rabbanā hab lanā min azwājinā wa dhurriyyātinā qurrata a'yunin waj'alnā lil-muttaqīna imāmā”</p>
+              <p class="dua-meaning">“Our Lord, grant us from among our spouses and offspring comfort to our eyes and make us an example for the righteous.”</p>
+              <span class="dua-source">— Holy Quran 25:74</span>
+            </div>
+
+            <div class="dua-card">
+              <div class="dua-badge">Divine Harmony · Surah Ar-Rum (30:21)</div>
+              <p class="dua-arabic">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</p>
+              <p class="dua-meaning">“And of His signs is that He created for you spouses from among yourselves, that you may find tranquility in them, and He placed between you love and mercy.”</p>
+              <span class="dua-source">— Holy Quran 30:21</span>
+            </div>
+
+            <div class="dua-card">
+              <div class="dua-badge">Affection &amp; Peace</div>
+              <p class="dua-arabic">اللَّهُمَّ أَلِّفْ بَيْنَ قُلُوبِهِمَا كَمَا أَلَّفْتَ بَيْنَ قُلُوبِ الصَّالِحِينَ</p>
+              <p class="dua-translit">“Allāhumma allif bayna qulūbihimā kamā allafta bayna qulūbiṣ-ṣāliḥīn”</p>
+              <p class="dua-meaning">“O Allah, unite their hearts in eternal affection and guide them upon pathways of peace and barakah.”</p>
+              <span class="dua-source">— Traditional Wedding Supplication</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Controls -->
+    <button class="utility-btn utility-btn--fullscreen" id="fullscreenButton" type="button" aria-label="Enter Full Screen" title="Enter Full Screen">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"></path>
+      </svg>
+    </button>
+    <button class="music-button" id="musicButton" type="button" aria-label="Mute music" hidden>🔊</button>
+    <button class="utility-btn utility-btn--top" id="scrollTopButton" type="button" aria-label="Scroll back to top of page" title="Back to top">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 19V5M5 12l7-7 7 7"></path>
+      </svg>
+    </button>
+
+    <!-- Local Invitation Config & Music Bridge -->
+    <script>
+      window.__INVITE__ = {
+        config: {
+          groom: "Mufeed",
+          bride: "Shimna",
+          date: "2027-04-19T17:00:00",
+          dateText: "19 April 2027",
+          eventDate: "Monday, 19 April 2027",
+          eventTime: "5:00 PM · (12 Dul Qa'dha)",
+          timeText: "Monday · 5:00 PM",
+          heroSub: "We joyfully invite you to\ntheir wedding celebration on",
+          verse: "And among His signs is that He created for you spouses from among yourselves, that you may find tranquillity in them and He has placed between you love and mercy.",
+          invitationText: "May Allah(SWT) bless them, surround them with good health and happiness, and shower His blessings upon them as they begin their new journey together. Ameen.",
+          groomParents: "Together with their families",
+          brideParents: "Together with their families",
+          venueName: "The Flora by Sunflower Resort",
+          venueAddr: "Arnathod Junction, Kollya Madhur.",
+          mapUrl: "https://www.google.com/maps/search/?api=1&query=The+Flora+by+Sunflower+Resort+Arnathod+Junction+Kollya+Madhur",
+          rsvpWhatsApp: "",
+          closingNote: "When two hearts\nbecomes one,\nwritten by fate\nblessed by Allah.",
+          program: [],
+          notes: [
+            "Kindly arrive ahead of the scheduled ceremony time",
+            "We look forward to seeing you in your finest festive attire",
+            "Your prayers and presence are our greatest blessing"
+          ],
+          images: {}
+        }
+      };
+
+      (function () {
+        var audio = document.getElementById("da3wa-audio");
+        window.__da3waMusicReady = true;
+        window.__da3waShouldPlayMusic = false;
+        window.__da3waMusicPrime = function () {
+          if (!audio) return;
+          audio.load();
+        };
+        window.__da3waMusicGo = function () {
+          if (!audio) return;
+          window.__da3waShouldPlayMusic = true;
+          audio.volume = 0.85;
+          var p = audio.play();
+          if (p && typeof p.catch === "function") p.catch(function () {});
+        };
+        window.__da3waMusicPause = function () {
+          if (!audio) return;
+          window.__da3waShouldPlayMusic = false;
+          audio.pause();
+        };
+
+        var fsBtn = document.getElementById("fullscreenButton");
+        if (fsBtn) {
+          fsBtn.addEventListener("click", function () {
+            if (!document.fullscreenElement) {
+              document.documentElement.requestFullscreen().catch(function () {});
+            } else {
+              document.exitFullscreen().catch(function () {});
+            }
+          });
+        }
+
+        var topBtn = document.getElementById("scrollTopButton");
+        if (topBtn) {
+          window.addEventListener("scroll", function () {
+            topBtn.classList.toggle("is-shown", window.scrollY > 420);
+          }, { passive: true });
+          topBtn.addEventListener("click", function () {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          });
+        }
+
+        var form = document.getElementById("da3wa-rsvp-form");
+        if (form) {
+          form.addEventListener("submit", function () {
+            var wishesBox = document.getElementById("da3wa-wishes");
+            var msg = form.message && form.message.value.trim();
+            if (wishesBox && msg) wishesBox.hidden = false;
+          });
+        }
+      })();
+    </script>
+    <script src="assets/script.js"></script>
+  </body>
+</html>
