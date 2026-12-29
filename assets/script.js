@@ -41,7 +41,7 @@
   var VIDEO_FADE_MS = 1300;
   var REVEAL_HARD_MS = 9000; /* حارس أخير: الواجهة تظهر حتماً بعد هذا الوقت من الضغطة */
   var NAMES_AT_MS = 1050;    /* الأسماء تظهر حين يبدأ النور بالانحسار */
-  var READY_FALLBACK_MS = 4000;
+  var READY_FALLBACK_MS = 800;
 
   function byId(id) { return document.getElementById(id); }
     function toTitleCase(str) {
@@ -685,6 +685,13 @@
       lastKnockTime = now;
       if (started || revealing || finished || knocks >= 3) return;
       knocks += 1;
+      if (knocks === 1) {
+        if (video.preload !== "auto") {
+          video.preload = "auto";
+          try { video.load(); } catch (_) {}
+        }
+        prepareMusic();
+      }
       playKnock(1 + (knocks - 1) * .03); /* انحرافٌ طفيف كي لا تُسمع الدقّات عيّنةً مكرّرة */
       if (navigator.vibrate) { try { navigator.vibrate(24); } catch (_) {} }
       if (knockDots[knocks - 1]) knockDots[knocks - 1].classList.add("is-hit");
@@ -875,7 +882,7 @@
     });
 
     window.setTimeout(ready, READY_FALLBACK_MS);
-    video.load();
+    /* Video & audio preload lazily on first knock to keep initial load fast */
 
     /* لقطات المعرض والاختبارات: تخطّي الفيديو مباشرة إلى الرواق */
     if (/[?&]autoopen=1/.test(location.search)) {
@@ -1337,6 +1344,7 @@
   addJasmine(byId("heroJasmine"), 13, [13, 22]);
   addJasmine(byId("pageDrift"), 9, [11, 17]);
   addScent(byId("heroScent"));
+  // Defer non-critical ambient loops slightly until after initial paint
   setupHeroVideo();
   loadKnock();
   setupEntrance();
