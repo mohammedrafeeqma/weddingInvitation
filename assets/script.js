@@ -2265,7 +2265,6 @@
   var progressFill = document.getElementById("routeProgressFill");
   var infoLabel = document.getElementById("routeInfoLabel");
   var infoMeta = document.getElementById("routeInfoMeta");
-  var infoNote = document.getElementById("routeInfoNote");
   var replayBtn = document.getElementById("routeReplayBtn");
   var dirBtn = document.getElementById("routeDirectionsBtn");
 
@@ -2348,7 +2347,6 @@
     infoLabel.textContent = meta.label + " → The Flora";
     if (route) {
       infoMeta.textContent = "🚗 " + route.distanceKm + " km · ~" + route.durationMin + " min drive";
-      infoNote.textContent = "Real GPS route · Arnathod Jn, Kollya Madhur";
     }
     if (dirBtn) {
       dirBtn.href = "https://www.google.com/maps/dir/?api=1&origin=" + meta.query + "&destination=" + DEST_QUERY + "&travelmode=driving";
@@ -2434,10 +2432,10 @@
 
       if (hudText) {
         if (raw >= 1) {
-          hudText.textContent = "Arrived at The Flora, Kollya Madhur! ✿";
+          hudText.textContent = "Arrived! ✿";
         } else {
           var kmLeft = ((1 - eased) * route.distanceKm).toFixed(1);
-          hudText.textContent = meta.label + " → The Flora · " + kmLeft + " km left";
+          hudText.textContent = kmLeft + " km left";
         }
       }
 
@@ -2470,7 +2468,7 @@
       }
     }
 
-    if (hudText) hudText.textContent = "Starting from " + meta.label + "…";
+    if (hudText) hudText.textContent = "Starting…";
     rafId = window.requestAnimationFrame(tick);
   }
 
