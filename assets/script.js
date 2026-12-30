@@ -2142,179 +2142,497 @@
 })();
 
 /* ============================================================
-   Interactive 2D Animated Road Map (Kasaragod / Mogral Puthur / Kumbla / Cherkala)
-   Geographically accurate NH-66 -> Vidyanagar -> Madhur Rd -> The Flora.
+   Live 3D MapLibre GL Driving Map (OpenFreeMap Liberty + Real OSRM Routes)
+   Features real Kasaragod streets, 3D buildings, follow-camera chase mode,
+   and a sculpted pearl-white luxury wedding sedan with jasmine garland.
    ============================================================ */
 (function () {
   "use strict";
 
   var card = document.getElementById("routeMapCard");
-  if (!card) return;
+  var mapEl = document.getElementById("flora3dMap");
+  if (!card || !mapEl) return;
 
-  var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var DEST_NAME = "The Flora";
+  var DEST_COORDS = [75.0167, 12.5602]; // The Flora by Sunflower Resort, Kollya, Madhur (H268+3M7)
   var DEST_QUERY = "The+Flora+by+Sunflower+Resort+Arnathod+Junction+Kollya+Madhur";
 
-  var ROUTES = {
-    kasaragod: {
-      label: "Kasaragod",
-      query: "Kasaragod,+Kerala",
-      meta: "🚗 ~8 km · ~18 min drive",
-      note: "Via Vidyanagar → Madhur Road",
-      dur: 2800
-    },
-    mogralputhur: {
-      label: "Mogral Puthur",
-      query: "Mogral+Puthur,+Kasaragod,+Kerala",
-      meta: "🚗 ~6 km · ~12 min drive",
-      note: "Via Mogral Puthur – Madhur Road",
-      dur: 2600
-    },
-    kumbla: {
-      label: "Kumbla",
-      query: "Kumbla,+Kerala",
-      meta: "🚗 ~15 km · ~26 min drive",
-      note: "Via NH-66 → Kasaragod → Vidyanagar → Madhur Rd",
-      dur: 3400
-    },
-    cherkala: {
-      label: "Cherkala",
-      query: "Cherkala,+Kerala",
-      meta: "🚗 ~11 km · ~20 min drive",
-      note: "Via NH-66 → Vidyanagar → Madhur Road",
-      dur: 3100
-    }
+  var ORIGIN_META = {
+    kasaragod:    { label: "Kasaragod",     query: "Kasaragod,+Kerala" },
+    mogralputhur: { label: "Mogral Puthur", query: "Mogral+Puthur,+Kasaragod,+Kerala" },
+    kumbla:       { label: "Kumbla",        query: "Kumbla,+Kerala" },
+    cherkala:     { label: "Cherkala",      query: "Cherkala,+Kerala" }
   };
 
-  var baseLine = document.getElementById("routeBaseLine");
-  var progressLine = document.getElementById("routeProgressLine");
-  var vehicle = document.getElementById("routeVehicle");
-  var destGroup = document.getElementById("routeDest");
-  var sparkGroup = document.getElementById("routeArrivalSpark");
+  // Detailed top-down pearl-white luxury wedding sedan facing EAST (+X / 90deg bearing)
+  var LUXURY_CAR_SVG =
+    '<svg viewBox="0 0 132 58" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+      '<defs>' +
+        '<linearGradient id="carBody" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#e9e1d2"/>' +
+          '<stop offset="14%" stop-color="#ffffff"/>' +
+          '<stop offset="48%" stop-color="#faf7f0"/>' +
+          '<stop offset="82%" stop-color="#e8e0cf"/>' +
+          '<stop offset="100%" stop-color="#cabda3"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="carRoof" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="#ffffff"/>' +
+          '<stop offset="60%" stop-color="#f5f0e6"/>' +
+          '<stop offset="100%" stop-color="#e4dbc7"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="carGlass" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="#1f2e34"/>' +
+          '<stop offset="42%" stop-color="#3f5b66"/>' +
+          '<stop offset="100%" stop-color="#172328"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="carBeam" x1="0" y1="0.5" x2="1" y2="0.5">' +
+          '<stop offset="0%" stop-color="#fff4b8" stop-opacity="0.72"/>' +
+          '<stop offset="100%" stop-color="#fff4b8" stop-opacity="0"/>' +
+        '</linearGradient>' +
+      '</defs>' +
+      // Dual LED headlight beams ahead
+      '<polygon points="107,10 132,1 132,27 107,23" fill="url(#carBeam)" opacity="0.72"/>' +
+      '<polygon points="107,35 132,31 132,57 107,48" fill="url(#carBeam)" opacity="0.72"/>' +
+      // Ground ambient shadow
+      '<rect x="7" y="9" width="104" height="42" rx="18" fill="rgba(26,20,10,0.28)"/>' +
+      // Tires protruding slightly from sculpted arches
+      '<rect x="20" y="5" width="18" height="4.8" rx="2.4" fill="#1f1c18"/>' +
+      '<rect x="20" y="48.2" width="18" height="4.8" rx="2.4" fill="#1f1c18"/>' +
+      '<rect x="74" y="5" width="18" height="4.8" rx="2.4" fill="#1f1c18"/>' +
+      '<rect x="74" y="48.2" width="18" height="4.8" rx="2.4" fill="#1f1c18"/>' +
+      // Sleek wing mirrors with chrome caps
+      '<path d="M68,9 C70,3 76,3 76,9 Z" fill="#fffdf8" stroke="#b39f7c" stroke-width="0.8"/>' +
+      '<path d="M68,49 C70,55 76,55 76,49 Z" fill="#fffdf8" stroke="#b39f7c" stroke-width="0.8"/>' +
+      // Main sculpted long-wheelbase luxury sedan body
+      '<path d="M6,16 C6,10 15,7.5 28,7.5 L84,7.5 C98,7.5 107,12 110,20.5 L110,37.5 C107,46 98,50.5 84,50.5 L28,50.5 C15,50.5 6,48 6,42 Z" fill="url(#carBody)" stroke="#b39e79" stroke-width="1.1"/>' +
+      // Side chrome beltline trim & subtle door seams
+      '<line x1="25" y1="9.6" x2="77" y2="9.6" stroke="#d5c6a8" stroke-width="0.85"/>' +
+      '<line x1="25" y1="48.4" x2="77" y2="48.4" stroke="#d5c6a8" stroke-width="0.85"/>' +
+      '<line x1="48" y1="9.5" x2="48" y2="14" stroke="#cfc1a6" stroke-width="0.7"/>' +
+      '<line x1="48" y1="44" x2="48" y2="48.5" stroke="#cfc1a6" stroke-width="0.7"/>' +
+      // Sculpted power-dome hood crease lines
+      '<path d="M79,15 L103,18" stroke="#dfd3bb" stroke-width="1" fill="none"/>' +
+      '<path d="M79,43 L103,40" stroke="#dfd3bb" stroke-width="1" fill="none"/>' +
+      '<path d="M82,29 L102,29" stroke="#ebe2cf" stroke-width="0.8" fill="none"/>' +
+      // Rear window glass
+      '<path d="M21,14 C16.5,21 16.5,37 21,44 L34,41 C30.5,35.5 30.5,22.5 34,17 Z" fill="url(#carGlass)"/>' +
+      '<path d="M24,18 L31,19" stroke="rgba(255,255,255,0.28)" stroke-width="1.1" stroke-linecap="round"/>' +
+      // Panoramic front windshield
+      '<path d="M66,12 C74,19 74,39 66,46 L80,42 C84.5,34.5 84.5,23.5 80,16 Z" fill="url(#carGlass)"/>' +
+      '<path d="M70,16.5 L78,18.5" stroke="rgba(255,255,255,0.48)" stroke-width="1.6" stroke-linecap="round"/>' +
+      // Pearl cabin roof + tinted panoramic glass sunroof
+      '<rect x="33" y="13.5" width="34" height="31" rx="6.5" fill="url(#carRoof)" stroke="#dfd5bf" stroke-width="0.9"/>' +
+      '<rect x="40" y="17.5" width="21" height="23" rx="4.5" fill="#26363c" opacity="0.9"/>' +
+      '<path d="M43,21 L57,21" stroke="rgba(255,255,255,0.34)" stroke-width="1.4" stroke-linecap="round"/>' +
+      '<line x1="50.5" y1="17.5" x2="50.5" y2="40.5" stroke="#182328" stroke-width="1"/>' +
+      // Flowing golden satin wedding ribbons + white jasmine floral hood garland
+      '<path d="M78,14 Q93,26 107,29" fill="none" stroke="#c89d54" stroke-width="2" opacity="0.95"/>' +
+      '<path d="M78,44 Q93,32 107,29" fill="none" stroke="#c89d54" stroke-width="2" opacity="0.95"/>' +
+      '<path d="M84,18 Q95,27 107,29" fill="none" stroke="#f6e6be" stroke-width="0.9" opacity="0.9"/>' +
+      '<path d="M84,40 Q95,31 107,29" fill="none" stroke="#f6e6be" stroke-width="0.9" opacity="0.9"/>' +
+      '<circle cx="103" cy="29" r="4.4" fill="#ffffff" stroke="#d4b878" stroke-width="1"/>' +
+      '<circle cx="103" cy="29" r="1.8" fill="#f1cd72"/>' +
+      '<circle cx="95" cy="22.5" r="2.5" fill="#fffdf8" stroke="#d4b878" stroke-width="0.7"/>' +
+      '<circle cx="95" cy="35.5" r="2.5" fill="#fffdf8" stroke="#d4b878" stroke-width="0.7"/>' +
+      '<circle cx="88" cy="18.5" r="2.2" fill="#fffdf8" stroke="#d4b878" stroke-width="0.7"/>' +
+      '<circle cx="88" cy="39.5" r="2.2" fill="#fffdf8" stroke="#d4b878" stroke-width="0.7"/>' +
+      '<circle cx="82" cy="15.5" r="1.8" fill="#fff5d8" stroke="#c89d54" stroke-width="0.6"/>' +
+      '<circle cx="82" cy="42.5" r="1.8" fill="#fff5d8" stroke="#c89d54" stroke-width="0.6"/>' +
+      // Headlight DRL clusters & chrome slatted grille
+      '<ellipse cx="107.2" cy="16" rx="2.4" ry="4.1" fill="#fffbe0" stroke="#cfbc92" stroke-width="0.7"/>' +
+      '<ellipse cx="107.2" cy="42" rx="2.4" ry="4.1" fill="#fffbe0" stroke="#cfbc92" stroke-width="0.7"/>' +
+      '<rect x="108.4" y="23" width="2.1" height="12" rx="1" fill="#7d725d"/>' +
+      '<line x1="108.6" y1="26" x2="110.3" y2="26" stroke="#e2d6bc" stroke-width="0.7"/>' +
+      '<line x1="108.6" y1="29" x2="110.3" y2="29" stroke="#e2d6bc" stroke-width="0.7"/>' +
+      '<line x1="108.6" y1="32" x2="110.3" y2="32" stroke="#e2d6bc" stroke-width="0.7"/>' +
+      // Ruby LED tail lights + thin chrome trunk bar
+      '<rect x="6.6" y="12.5" width="3" height="7.5" rx="1.4" fill="#c4343e"/>' +
+      '<rect x="6.6" y="38" width="3" height="7.5" rx="1.4" fill="#c4343e"/>' +
+      '<line x1="7.2" y1="21" x2="7.2" y2="37" stroke="#d5c6a8" stroke-width="1"/>' +
+    '</svg>';
+
+  var DEST_PIN_SVG =
+    '<svg viewBox="0 0 28 34" width="28" height="34" xmlns="http://www.w3.org/2000/svg">' +
+      '<path d="M14 33 C4 22 1 15 1 11 A13 13 0 1 1 27 11 C27 15 24 22 14 33 Z" fill="#4e5731" stroke="#fffdf8" stroke-width="2"/>' +
+      '<circle cx="14" cy="12" r="5.5" fill="#f1cd72"/>' +
+      '<circle cx="14" cy="12" r="2.2" fill="#fffdf8"/>' +
+    '</svg>';
+
+  var originPills = Array.from(document.querySelectorAll("#routeOriginPills .route-pill"));
+  var camToggle = document.getElementById("routeCamToggle");
+  var camLabel = document.getElementById("routeCamLabel");
+  var hudText = document.getElementById("routeHudText");
+  var loadingEl = document.getElementById("mlLoading");
+  var progressFill = document.getElementById("routeProgressFill");
   var infoLabel = document.getElementById("routeInfoLabel");
   var infoMeta = document.getElementById("routeInfoMeta");
   var infoNote = document.getElementById("routeInfoNote");
   var replayBtn = document.getElementById("routeReplayBtn");
   var dirBtn = document.getElementById("routeDirectionsBtn");
-  var originPills = Array.from(document.querySelectorAll("#routeOriginPills .route-pill"));
-  var mapNodes = Array.from(document.querySelectorAll(".route-node"));
 
   var activeOrigin = "kasaragod";
+  var followMode = true;
+  var routesData = null;
+  var map = null;
+  var carMarker = null;
+  var startMarker = null;
+  var destEl = null;
   var rafId = 0;
+  var initialized = false;
 
-  function updateUI() {
-    var originData = ROUTES[activeOrigin];
+  function toRad(d) { return d * Math.PI / 180; }
+  function toDeg(r) { return r * 180 / Math.PI; }
+
+  function calcBearing(a, b) {
+    var dLon = toRad(b[0] - a[0]);
+    var lat1 = toRad(a[1]);
+    var lat2 = toRad(b[1]);
+    var y = Math.sin(dLon) * Math.cos(lat2);
+    var x = Math.cos(lat1) * Math.sin(lat2) - Math.sin(lat1) * Math.cos(lat2) * Math.cos(dLon);
+    return (toDeg(Math.atan2(y, x)) + 360) % 360;
+  }
+
+  function haversine(a, b) {
+    var R = 6371000;
+    var dLat = toRad(b[1] - a[1]);
+    var dLon = toRad(b[0] - a[0]);
+    var s1 = Math.sin(dLat / 2);
+    var s2 = Math.sin(dLon / 2);
+    var h = s1 * s1 + Math.cos(toRad(a[1])) * Math.cos(toRad(b[1])) * s2 * s2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  function buildSegments(coords) {
+    var cum = [0];
+    var total = 0;
+    for (var i = 1; i < coords.length; i += 1) {
+      total += haversine(coords[i - 1], coords[i]);
+      cum.push(total);
+    }
+    return { coords: coords, cum: cum, total: total || 1 };
+  }
+
+  function sampleRoute(seg, dist) {
+    var c = seg.coords;
+    if (dist <= 0) return { pt: c[0], bearing: calcBearing(c[0], c[1] || c[0]), idx: 0 };
+    if (dist >= seg.total) {
+      var n = c.length;
+      return { pt: c[n - 1], bearing: calcBearing(c[Math.max(0, n - 2)], c[n - 1]), idx: n - 1 };
+    }
+    for (var i = 1; i < seg.cum.length; i += 1) {
+      if (seg.cum[i] >= dist) {
+        var span = Math.max(0.0001, seg.cum[i] - seg.cum[i - 1]);
+        var t = (dist - seg.cum[i - 1]) / span;
+        var pt = [
+          c[i - 1][0] + (c[i][0] - c[i - 1][0]) * t,
+          c[i - 1][1] + (c[i][1] - c[i - 1][1]) * t
+        ];
+        return { pt: pt, bearing: calcBearing(c[i - 1], c[i]), idx: i };
+      }
+    }
+    return { pt: c[c.length - 1], bearing: 0, idx: c.length - 1 };
+  }
+
+  function smoothAngle(prev, next, alpha) {
+    var diff = ((next - prev + 540) % 360) - 180;
+    return (prev + diff * alpha + 360) % 360;
+  }
+
+  function updateInfoUI() {
+    var meta = ORIGIN_META[activeOrigin];
+    var route = routesData && routesData[activeOrigin];
     originPills.forEach(function (btn) {
       var on = btn.getAttribute("data-origin") === activeOrigin;
       btn.classList.toggle("is-active", on);
       btn.setAttribute("aria-selected", on ? "true" : "false");
     });
-    mapNodes.forEach(function (node) {
-      node.classList.toggle("is-selected", node.getAttribute("data-node") === activeOrigin);
-    });
-    infoLabel.textContent = originData.label + " → " + DEST_NAME;
-    infoMeta.textContent = originData.meta;
-    infoNote.textContent = originData.note;
+    infoLabel.textContent = meta.label + " → The Flora";
+    if (route) {
+      infoMeta.textContent = "🚗 " + route.distanceKm + " km · ~" + route.durationMin + " min drive";
+      infoNote.textContent = "Real GPS route · Arnathod Jn, Kollya Madhur";
+    }
     if (dirBtn) {
-      dirBtn.href = "https://www.google.com/maps/dir/?api=1&origin=" + originData.query + "&destination=" + DEST_QUERY + "&travelmode=driving";
+      dirBtn.href = "https://www.google.com/maps/dir/?api=1&origin=" + meta.query + "&destination=" + DEST_QUERY + "&travelmode=driving";
     }
   }
 
+  function fitOverview(coords) {
+    if (!map || !coords.length) return;
+    var bounds = new maplibregl.LngLatBounds(coords[0], coords[0]);
+    coords.forEach(function (pt) { bounds.extend(pt); });
+    bounds.extend(DEST_COORDS);
+    map.fitBounds(bounds, { padding: { top: 82, bottom: 44, left: 46, right: 64 }, pitch: 34, bearing: -6, duration: 950 });
+  }
+
   function playRoute() {
+    if (!map || !routesData || !routesData[activeOrigin]) return;
     if (rafId) window.cancelAnimationFrame(rafId);
-    var pathEl = document.getElementById("rp-" + activeOrigin);
-    if (!pathEl) return;
 
-    var d = pathEl.getAttribute("d");
-    baseLine.setAttribute("d", d);
-    progressLine.setAttribute("d", d);
-    updateUI();
+    var route = routesData[activeOrigin];
+    var seg = buildSegments(route.coords);
+    var meta = ORIGIN_META[activeOrigin];
 
-    destGroup.classList.remove("is-arrived");
-    sparkGroup.classList.remove("is-on");
+    updateInfoUI();
+    if (destEl) destEl.classList.remove("is-arrived");
 
-    var totalLen = pathEl.getTotalLength();
-    progressLine.style.strokeDasharray = totalLen.toFixed(1);
-
-    function placeAt(t) {
-      var dist = Math.max(0, Math.min(totalLen, totalLen * t));
-      var p = pathEl.getPointAtLength(dist);
-      var ahead = pathEl.getPointAtLength(Math.min(totalLen, dist + 2));
-      var behind = pathEl.getPointAtLength(Math.max(0, dist - 2));
-      var angle = Math.atan2(ahead.y - behind.y, ahead.x - behind.x) * (180 / Math.PI);
-      vehicle.setAttribute("transform", "translate(" + p.x.toFixed(1) + ", " + p.y.toFixed(1) + ") rotate(" + angle.toFixed(1) + ")");
-      progressLine.style.strokeDashoffset = (totalLen - dist).toFixed(1);
+    // Update full route GeoJSON layer
+    var fullSrc = map.getSource("route-full");
+    var progSrc = map.getSource("route-progress");
+    if (fullSrc) {
+      fullSrc.setData({ type: "Feature", geometry: { type: "LineString", coordinates: seg.coords } });
+    }
+    if (progSrc) {
+      progSrc.setData({ type: "Feature", geometry: { type: "LineString", coordinates: [seg.coords[0]] } });
     }
 
-    if (REDUCED) {
-      placeAt(1);
-      destGroup.classList.add("is-arrived");
-      return;
+    // Update start marker
+    if (startMarker) startMarker.remove();
+    var sWrap = document.createElement("div");
+    sWrap.className = "flora-start-marker";
+    sWrap.innerHTML = '<span class="flora-start-pill">' + meta.label + '</span><span class="flora-start-dot"></span>';
+    startMarker = new maplibregl.Marker({ element: sWrap, anchor: "bottom" })
+      .setLngLat(seg.coords[0])
+      .addTo(map);
+
+    if (!carMarker) {
+      var carWrap = document.createElement("div");
+      carWrap.className = "flora-car-marker";
+      carWrap.innerHTML = LUXURY_CAR_SVG;
+      carMarker = new maplibregl.Marker({ element: carWrap, rotationAlignment: "map", pitchAlignment: "map" })
+        .setLngLat(seg.coords[0])
+        .addTo(map);
     }
 
-    var duration = ROUTES[activeOrigin].dur || 3200;
-    var start = 0;
+    var startSample = sampleRoute(seg, 0);
+    var smoothedBearing = startSample.bearing;
+    // SVG faces East (+X = 90deg bearing), so subtract 90deg for MapLibre marker rotation
+    carMarker.setLngLat(startSample.pt).setRotation(smoothedBearing - 90);
 
-    function step(now) {
-      if (!start) start = now;
-      var raw = Math.min(1, (now - start) / duration);
+    if (!followMode) {
+      fitOverview(seg.coords);
+    }
+
+    var duration = activeOrigin === "mogralputhur" ? 9500 : (activeOrigin === "cherkala" ? 11000 : 12500);
+    var startTs = 0;
+
+    function tick(now) {
+      if (!startTs) startTs = now;
+      var raw = Math.min(1, (now - startTs) / duration);
       var eased = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
-      placeAt(eased);
+      var dist = eased * seg.total;
+      var sample = sampleRoute(seg, dist);
+
+      smoothedBearing = smoothAngle(smoothedBearing, sample.bearing, 0.12);
+      carMarker.setLngLat(sample.pt).setRotation(smoothedBearing - 90);
+
+      // Update glowing driven trail
+      var driven = seg.coords.slice(0, sample.idx);
+      driven.push(sample.pt);
+      if (progSrc) {
+        progSrc.setData({ type: "Feature", geometry: { type: "LineString", coordinates: driven } });
+      }
+      if (progressFill) progressFill.style.width = (raw * 100).toFixed(1) + "%";
+
+      if (hudText) {
+        if (raw >= 1) {
+          hudText.textContent = "Arrived at The Flora, Kollya Madhur! ✿";
+        } else {
+          var kmLeft = ((1 - eased) * route.distanceKm).toFixed(1);
+          hudText.textContent = meta.label + " → The Flora · " + kmLeft + " km left";
+        }
+      }
+
+      if (followMode && raw < 0.995) {
+        map.jumpTo({
+          center: sample.pt,
+          padding: { top: 85, bottom: 16, left: 0, right: 0 },
+          zoom: raw < 0.12 ? 13.6 + raw * 8 : (raw > 0.88 ? 14.55 + (raw - 0.88) * 7 : 14.55),
+          pitch: 50,
+          bearing: smoothedBearing
+        });
+      }
+
       if (raw < 1) {
-        rafId = window.requestAnimationFrame(step);
+        rafId = window.requestAnimationFrame(tick);
       } else {
         rafId = 0;
-        destGroup.classList.add("is-arrived");
-        void sparkGroup.offsetWidth;
-        sparkGroup.classList.add("is-on");
-        infoMeta.textContent = ROUTES[activeOrigin].meta + " · Arrived ✿";
+        if (destEl) destEl.classList.add("is-arrived");
+        infoMeta.textContent = "🚗 " + route.distanceKm + " km · ~" + route.durationMin + " min · Arrived ✿";
+        if (followMode) {
+          map.easeTo({
+            center: DEST_COORDS,
+            padding: { top: 56, bottom: 16, left: 0, right: 0 },
+            zoom: 15.3,
+            pitch: 50,
+            bearing: (smoothedBearing + 24) % 360,
+            duration: 1400
+          });
+        }
       }
     }
 
-    placeAt(0);
-    rafId = window.requestAnimationFrame(step);
+    if (hudText) hudText.textContent = "Starting from " + meta.label + "…";
+    rafId = window.requestAnimationFrame(tick);
+  }
+
+  function loadMapLibre(cb) {
+    if (window.maplibregl) { cb(); return; }
+    var s = document.createElement("script");
+    s.src = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js";
+    s.async = true;
+    s.onload = cb;
+    s.onerror = function () {
+      if (hudText) hudText.textContent = "Tap Directions ↗ for live navigation";
+      if (loadingEl) loadingEl.innerHTML = '<span>Interactive map unavailable offline.<br>Use <b>Directions ↗</b> below.</span>';
+    };
+    document.head.appendChild(s);
+  }
+
+  function initMap() {
+    if (initialized) return;
+    initialized = true;
+
+    Promise.all([
+      new Promise(function (resolve) { loadMapLibre(resolve); }),
+      fetch("assets/routes.json").then(function (r) { return r.json(); }).catch(function () { return null; })
+    ]).then(function (res) {
+      routesData = res[1];
+      if (!window.maplibregl || !routesData) return;
+
+      map = new maplibregl.Map({
+        container: "flora3dMap",
+        style: "https://tiles.openfreemap.org/styles/liberty",
+        center: DEST_COORDS,
+        zoom: 12.8,
+        pitch: 50,
+        bearing: -8,
+        antialias: true,
+        attributionControl: false
+      });
+
+      map.addControl(new maplibregl.NavigationControl({ visualizePitch: true, showCompass: true }), "top-right");
+      map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
+
+      function collapseAttrib() {
+        var attribEl = mapEl.querySelector(".maplibregl-ctrl-attrib");
+        if (!attribEl) return;
+        attribEl.classList.remove("maplibregl-compact-show");
+        attribEl.removeAttribute("open");
+      }
+      collapseAttrib();
+
+      function exitFollowMode() {
+        if (!followMode) return;
+        followMode = false;
+        card.classList.remove("is-follow");
+        if (camToggle) camToggle.setAttribute("aria-pressed", "false");
+        if (camLabel) camLabel.textContent = "Overview";
+      }
+      map.on("dragstart", exitFollowMode);
+      map.getCanvas().addEventListener("pointerdown", function (e) {
+        if (e.button === 0 || e.pointerType === "touch") exitFollowMode();
+      }, { passive: true });
+
+      map.on("load", function () {
+        if (loadingEl) loadingEl.classList.add("is-hidden");
+        window.setTimeout(collapseAttrib, 50);
+
+        // Full route baseline (warm gold dashed glow)
+        map.addSource("route-full", {
+          type: "geojson",
+          data: { type: "Feature", geometry: { type: "LineString", coordinates: [] } }
+        });
+        map.addLayer({
+          id: "route-full-casing",
+          type: "line",
+          source: "route-full",
+          layout: { "line-join": "round", "line-cap": "round" },
+          paint: { "line-color": "#fffdf8", "line-width": 8, "line-opacity": 0.9 }
+        });
+        map.addLayer({
+          id: "route-full-line",
+          type: "line",
+          source: "route-full",
+          layout: { "line-join": "round", "line-cap": "round" },
+          paint: { "line-color": "#c9a66b", "line-width": 5, "line-dasharray": [1.5, 1.5] }
+        });
+
+        // Driven glowing progress trail (rich olive-gold)
+        map.addSource("route-progress", {
+          type: "geojson",
+          data: { type: "Feature", geometry: { type: "LineString", coordinates: [] } }
+        });
+        map.addLayer({
+          id: "route-progress-glow",
+          type: "line",
+          source: "route-progress",
+          layout: { "line-join": "round", "line-cap": "round" },
+          paint: { "line-color": "#6f7a45", "line-width": 10, "line-opacity": 0.3 }
+        });
+        map.addLayer({
+          id: "route-progress-line",
+          type: "line",
+          source: "route-progress",
+          layout: { "line-join": "round", "line-cap": "round" },
+          paint: { "line-color": "#4e5731", "line-width": 5.5 }
+        });
+
+        // Destination Resort Marker (The Flora)
+        destEl = document.createElement("div");
+        destEl.className = "flora-dest-marker";
+        destEl.innerHTML =
+          '<div class="flora-dest-badge"><strong>The Flora</strong><small>Kollya · Madhur</small></div>' +
+          '<div class="flora-dest-pin">' + DEST_PIN_SVG + '</div>';
+        new maplibregl.Marker({ element: destEl, anchor: "bottom" })
+          .setLngLat(DEST_COORDS)
+          .addTo(map);
+
+        playRoute();
+      });
+
+      map.on("error", function () {
+        if (loadingEl) loadingEl.classList.add("is-hidden");
+      });
+    });
   }
 
   originPills.forEach(function (btn) {
     btn.addEventListener("click", function () {
       activeOrigin = btn.getAttribute("data-origin") || "kasaragod";
+      if (!map) { initMap(); return; }
       playRoute();
     });
   });
-  mapNodes.forEach(function (node) {
-    node.addEventListener("click", function () {
-      activeOrigin = node.getAttribute("data-node") || "kasaragod";
-      playRoute();
+
+  if (camToggle) {
+    camToggle.addEventListener("click", function () {
+      followMode = !followMode;
+      card.classList.toggle("is-follow", followMode);
+      camToggle.setAttribute("aria-pressed", followMode ? "true" : "false");
+      if (camLabel) camLabel.textContent = followMode ? "3D Follow" : "Overview";
+      if (!followMode && map && routesData && routesData[activeOrigin]) {
+        fitOverview(routesData[activeOrigin].coords);
+      }
     });
-  });
+  }
+
   if (replayBtn) {
-    replayBtn.addEventListener("click", playRoute);
+    replayBtn.addEventListener("click", function () {
+      if (!map) { initMap(); return; }
+      playRoute();
+    });
   }
 
-  // Initial static frame
-  updateUI();
-  var initPath = document.getElementById("rp-kasaragod");
-  if (initPath) {
-    var d0 = initPath.getAttribute("d");
-    baseLine.setAttribute("d", d0);
-    progressLine.setAttribute("d", d0);
-    var p0 = initPath.getPointAtLength(0);
-    vehicle.setAttribute("transform", "translate(" + p0.x.toFixed(1) + ", " + p0.y.toFixed(1) + ")");
-  }
-
-  // Auto-play smoothly once scrolled into view
-  var autoPlayed = false;
+  // Lazy-load MapLibre GL JS only when user scrolls near the venue section
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        if (!entry.isIntersecting || autoPlayed) return;
-        autoPlayed = true;
-        playRoute();
+        if (!entry.isIntersecting) return;
+        initMap();
         io.disconnect();
       });
-    }, { threshold: 0.35 });
+    }, { rootMargin: "250px 0px" });
     io.observe(card);
   } else {
-    playRoute();
+    initMap();
   }
 })();

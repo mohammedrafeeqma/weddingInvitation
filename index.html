@@ -22,7 +22,9 @@
         href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Beau+Rivage&family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,500&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Tajawal:wght@400;500;700&display=swap"
       />
     </noscript>
-    <link rel="stylesheet" href="assets/styles.css" />
+    <link rel="stylesheet" href="assets/styles.css?v=3d4" />
+    <link rel="preload" as="style" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" onload="this.onload=null;this.rel='stylesheet'" />
+    <noscript><link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" /></noscript>
   </head>
   <body class="locked">
     <!-- Hidden SVG Symbol Sprite -->
@@ -312,186 +314,53 @@ their wedding celebration on</p>
           </div>
         </div>
 
-        <!-- Interactive 2D Animated Road Map -->
-        <div class="route-card" id="routeMapCard">
+        <!-- Interactive Real 3D MapLibre GL Driving Map -->
+        <div class="route-card is-follow" id="routeMapCard">
           <div class="route-card__head">
-            <p class="route-card__eyebrow">✿ Driving Route Map ✿</p>
+            <p class="route-card__eyebrow">✿ Live 3D Driving Map ✿</p>
             <h3 class="route-card__title">How to Reach The Flora</h3>
-            <p class="route-card__sub">Pick your starting town to watch the driving route</p>
+            <p class="route-card__sub">Real Kasaragod roads · Drag, pinch, or follow the car in 3D</p>
           </div>
 
-          <!-- Starting City Pills -->
-          <div class="route-pills" id="routeOriginPills" role="tablist" aria-label="Starting location">
-            <button type="button" class="route-pill is-active" data-origin="kasaragod" role="tab" aria-selected="true">Kasaragod</button>
-            <button type="button" class="route-pill" data-origin="mogralputhur" role="tab" aria-selected="false">Mogral Puthur</button>
-            <button type="button" class="route-pill" data-origin="kumbla" role="tab" aria-selected="false">Kumbla</button>
-            <button type="button" class="route-pill" data-origin="cherkala" role="tab" aria-selected="false">Cherkala</button>
+          <!-- Starting City Pills + Camera Toggle -->
+          <div class="route-controls-bar">
+            <div class="route-pills" id="routeOriginPills" role="tablist" aria-label="Starting location">
+              <button type="button" class="route-pill is-active" data-origin="kasaragod" role="tab" aria-selected="true">Kasaragod</button>
+              <button type="button" class="route-pill" data-origin="mogralputhur" role="tab" aria-selected="false">Mogral Puthur</button>
+              <button type="button" class="route-pill" data-origin="kumbla" role="tab" aria-selected="false">Kumbla</button>
+              <button type="button" class="route-pill" data-origin="cherkala" role="tab" aria-selected="false">Cherkala</button>
+            </div>
+            <button type="button" class="route-view-toggle" id="routeCamToggle" aria-pressed="true" title="Switch between 3D chase camera and overview">
+              <span class="rv-dot" aria-hidden="true"></span>
+              <span id="routeCamLabel">3D Follow</span>
+            </button>
           </div>
 
-          <!-- Illustrated 2D Road Map (geographically aligned North-Up) -->
-          <div class="route-map-wrap">
-            <svg class="route-map" id="routeMapSvg" viewBox="0 0 420 265" role="img" aria-label="Animated 2D driving map from Kasaragod, Mogral Puthur, Kumbla, and Cherkala via Vidyanagar and Madhur Road to The Flora by Sunflower Resort">
-              <defs>
-                <linearGradient id="rmLand" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#fbf5e8" />
-                  <stop offset="60%" stop-color="#f3ead5" />
-                  <stop offset="100%" stop-color="#e9dfc7" />
-                </linearGradient>
-                <linearGradient id="rmSea" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#d7e4e4" />
-                  <stop offset="75%" stop-color="#e6efef" />
-                  <stop offset="100%" stop-color="#f0f4f1" />
-                </linearGradient>
-                <filter id="rmShadow" x="-30%" y="-30%" width="160%" height="160%">
-                  <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#4e5731" flood-opacity="0.28" />
-                </filter>
-              </defs>
-
-              <!-- Land Background -->
-              <rect x="0" y="0" width="420" height="265" fill="url(#rmLand)" />
-
-              <!-- Arabian Sea (West Coast running NW → SE) -->
-              <path d="M0 0 L76 0 C86 38, 102 72, 118 110 C134 146, 146 180, 178 214 C198 235, 218 252, 236 265 L0 265 Z" fill="url(#rmSea)" />
-              <path d="M76 0 C86 38, 102 72, 118 110 C134 146, 146 180, 178 214 C198 235, 218 252, 236 265" fill="none" stroke="#c8b384" stroke-width="1.6" />
-
-              <!-- Gentle Sea Wave Accents -->
-              <g fill="none" stroke="#9eb8ba" stroke-width="1.1" stroke-linecap="round" opacity="0.55">
-                <path d="M18 52 q8 -5 16 0 t16 0" />
-                <path d="M24 128 q8 -5 16 0 t16 0" />
-                <path d="M36 206 q8 -5 16 0 t16 0" />
-                <path d="M98 264 q8 -5 16 0 t16 0" />
-              </g>
-              <text x="58" y="176" fill="#6f8d91" font-family="Cinzel, serif" font-size="8.5" font-weight="600" letter-spacing="1.6" transform="rotate(-64 58 176)" text-anchor="middle" opacity="0.8">ARABIAN SEA</text>
-
-              <!-- Subtle Inland Hills (East of Madhur / Cherkala) -->
-              <g fill="#e5dcc2" opacity="0.58">
-                <path d="M326 68 Q352 44 378 68 Q400 48 420 68 L420 82 L326 82 Z" />
-                <path d="M336 138 Q364 114 392 138 Q408 122 420 138 L420 152 L336 152 Z" />
-                <path d="M348 214 Q376 190 404 214 L420 214 L420 228 L348 228 Z" />
-              </g>
-
-              <!-- Decorative Olive/Palm Trees -->
-              <g fill="#7d8a52" opacity="0.55">
-                <circle cx="192" cy="54" r="4.8" /><circle cx="199" cy="57" r="3.2" /><rect x="194" y="57" width="1.3" height="6.5" fill="#6c5938" />
-                <circle cx="306" cy="74" r="5" /><circle cx="314" cy="78" r="3.5" /><rect x="309" y="78" width="1.3" height="6.5" fill="#6c5938" />
-                <circle cx="272" cy="212" r="4.8" /><circle cx="279" cy="216" r="3.2" /><rect x="274" y="216" width="1.3" height="6.2" fill="#6c5938" />
-                <circle cx="364" cy="186" r="4.2" /><rect x="363.4" y="189" width="1.2" height="5.5" fill="#6c5938" />
-              </g>
-
-              <!-- Compass Rose -->
-              <g transform="translate(384, 34)" aria-hidden="true">
-                <circle r="14" fill="rgba(255,253,248,0.78)" stroke="#cbb48a" stroke-width="1" />
-                <polygon points="0,-10 2.6,-1 0,1 -2.6,-1" fill="#6f7a45" />
-                <polygon points="0,10 2.6,1 0,-1 -2.6,1" fill="#cbb48a" />
-                <text x="0" y="-16" text-anchor="middle" fill="#6f7a45" font-family="Cinzel, serif" font-size="6.8" font-weight="700">N</text>
-              </g>
-
-              <!-- Real Road Network: NH-66 (Kumbla → Mogral Puthur → Kasaragod → Vidyanagar → Cherkala) & Madhur Road -->
-              <g fill="none" stroke="#d8c8a6" stroke-width="4.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.9">
-                <!-- NH-66 Main Coastal/Inland Highway -->
-                <path d="M116 46 C132 90, 148 134, 166 178 C184 174, 200 170, 216 166 C248 166, 280 168, 312 172" />
-                <!-- Vidyanagar → Madhur Road → The Flora (Arnathod Junction) -->
-                <path d="M216 166 C224 146, 234 126, 244 106" />
-                <!-- Mogral Puthur → Madhur (due east) -->
-                <path d="M138 106 C172 104, 208 104, 244 106" />
-              </g>
-
-              <!-- Road Labels -->
-              <text x="142" y="148" fill="#8d703b" font-family="Cinzel, serif" font-size="6.4" font-weight="700" letter-spacing="0.6" transform="rotate(68 142 148)" text-anchor="middle">NH-66</text>
-              <text x="266" y="160" fill="#8d703b" font-family="Cinzel, serif" font-size="6.4" font-weight="700" letter-spacing="0.6" text-anchor="middle">NH-66</text>
-              <text x="242" y="142" fill="#6f7a45" font-family="Tajawal, sans-serif" font-size="6.5" font-weight="700" transform="rotate(-62 242 142)" text-anchor="middle">Madhur Rd</text>
-
-              <!-- Route Paths (hidden except active highlight) -->
-              <g id="routePathsLayer" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                <!-- Kasaragod → Vidyanagar → Madhur Rd → The Flora -->
-                <path id="rp-kasaragod" d="M166 178 C184 174, 200 170, 216 166 C224 146, 234 126, 244 106" />
-                <!-- Mogral Puthur → due east → Madhur / The Flora -->
-                <path id="rp-mogralputhur" d="M138 106 C172 104, 208 104, 244 106" />
-                <!-- Kumbla → NH-66 south → Kasaragod → Vidyanagar → Madhur Rd → The Flora -->
-                <path id="rp-kumbla" d="M116 46 C132 90, 148 134, 166 178 C184 174, 200 170, 216 166 C224 146, 234 126, 244 106" />
-                <!-- Cherkala → NH-66 west → Vidyanagar → Madhur Rd → The Flora -->
-                <path id="rp-cherkala" d="M312 172 C280 168, 248 166, 216 166 C224 146, 234 126, 244 106" />
-              </g>
-
-              <!-- Active Route Highlight + Progress Trail -->
-              <path id="routeBaseLine" class="route-base-line" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-              <path id="routeProgressLine" class="route-progress-line" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-
-              <!-- Vidyanagar Junction Marker -->
-              <g transform="translate(216, 166)" aria-hidden="true">
-                <circle r="3.4" fill="#fbf5e8" stroke="#8d703b" stroke-width="1.3" />
-                <text x="0" y="13" text-anchor="middle" fill="#7a6b53" font-family="Tajawal, sans-serif" font-size="7" font-weight="700">Vidyanagar</text>
-              </g>
-
-              <!-- Starting Town Nodes & Labels -->
-              <g class="route-nodes">
-                <!-- Kumbla (NW coast) -->
-                <g class="route-node" data-node="kumbla" transform="translate(116, 46)">
-                  <circle class="route-node__halo" r="10" />
-                  <circle class="route-node__dot" r="5" />
-                  <text x="11" y="3" text-anchor="start">Kumbla</text>
-                </g>
-                <!-- Mogral Puthur (due west of Madhur on NH-66) -->
-                <g class="route-node" data-node="mogralputhur" transform="translate(138, 106)">
-                  <circle class="route-node__halo" r="10" />
-                  <circle class="route-node__dot" r="5" />
-                  <text x="-10" y="3" text-anchor="end">Mogral Puthur</text>
-                </g>
-                <!-- Kasaragod (SW of Madhur) -->
-                <g class="route-node is-selected" data-node="kasaragod" transform="translate(166, 178)">
-                  <circle class="route-node__halo" r="10" />
-                  <circle class="route-node__dot" r="5.5" />
-                  <text x="-11" y="4" text-anchor="end">Kasaragod</text>
-                </g>
-                <!-- Cherkala (E of Kasaragod / SE of Madhur) -->
-                <g class="route-node" data-node="cherkala" transform="translate(312, 172)">
-                  <circle class="route-node__halo" r="10" />
-                  <circle class="route-node__dot" r="5" />
-                  <text x="11" y="4" text-anchor="start">Cherkala</text>
-                </g>
-              </g>
-
-              <!-- Destination Venue Pin: The Flora, Arnathod Junction, Kollya Madhur -->
-              <g class="route-dest" id="routeDest" transform="translate(244, 106)">
-                <circle class="route-dest__pulse" r="10" />
-                <circle class="route-dest__ring" r="16" />
-                <g transform="translate(0, -14)" filter="url(#rmShadow)">
-                  <path d="M0 14 C-10 4 -12 -6 -12 -10 A12 12 0 1 1 12 -10 C12 -6 10 4 0 14 Z" fill="#4e5731" stroke="#fffdf8" stroke-width="1.8" />
-                  <circle cy="-10" r="4.5" fill="#f1cd72" />
-                </g>
-                <rect x="-46" y="-56" width="92" height="27" rx="7" fill="rgba(255,253,248,0.96)" stroke="#b8955a" stroke-width="1" />
-                <text x="0" y="-44" text-anchor="middle" fill="#4e5731" font-family="Cinzel, serif" font-size="8.2" font-weight="700">The Flora</text>
-                <text x="0" y="-34" text-anchor="middle" fill="#7a6b53" font-family="Tajawal, sans-serif" font-size="6.8" font-weight="600">Kollya · Madhur</text>
-              </g>
-
-              <!-- Moving Wedding Car (auto-rotated along the road curve) -->
-              <g id="routeVehicle" transform="translate(166, 178)" filter="url(#rmShadow)">
-                <rect x="-12" y="-6.5" width="24" height="13" rx="5" fill="#4e5731" stroke="#fffdf8" stroke-width="1.2" />
-                <rect x="-6" y="-4.5" width="12" height="9" rx="3" fill="#e8d4a6" />
-                <circle cx="11.5" cy="-3.5" r="1.4" fill="#fff8d6" />
-                <circle cx="11.5" cy="3.5" r="1.4" fill="#fff8d6" />
-                <circle cx="-1" cy="0" r="2.2" fill="#fffdf8" opacity="0.92" />
-              </g>
-
-              <!-- Sparkle Celebration on Arrival -->
-              <g id="routeArrivalSpark" class="route-spark" transform="translate(244, 106)" aria-hidden="true">
-                <circle cx="-18" cy="-18" r="2.2" fill="#f1cd72" />
-                <circle cx="18" cy="-18" r="2" fill="#6f7a45" />
-                <circle cx="-22" cy="4" r="1.8" fill="#b8955a" />
-                <circle cx="22" cy="4" r="2.2" fill="#f1cd72" />
-              </g>
-            </svg>
+          <!-- Real 3D MapLibre Container -->
+          <div class="ml-stage">
+            <div class="ml-hud" id="routeLiveHud" aria-live="polite">
+              <span class="route-hud__dot" aria-hidden="true"></span>
+              <span id="routeHudText">Loading 3D map of Kasaragod…</span>
+            </div>
+            <div id="flora3dMap" class="ml-map" role="region" aria-label="Interactive 3D map showing real driving route to The Flora by Sunflower Resort, Kollya Madhur"></div>
+            <div class="ml-loading" id="mlLoading">
+              <div class="ml-spinner" aria-hidden="true"></div>
+              <span>Loading 3D streets…</span>
+            </div>
+            <div class="route-progress-track" aria-hidden="true">
+              <span class="route-progress-fill" id="routeProgressFill"></span>
+            </div>
           </div>
 
           <!-- Route Info Footer -->
           <div class="route-info">
             <div class="route-info__text">
               <strong id="routeInfoLabel">Kasaragod → The Flora</strong>
-              <span id="routeInfoMeta">🚗 ~8 km · ~18 min drive</span>
-              <small id="routeInfoNote">Via Vidyanagar → Madhur Road</small>
+              <span id="routeInfoMeta">🚗 12.9 km · ~18 min drive</span>
+              <small id="routeInfoNote">Real road route · Kollya, Madhur</small>
             </div>
             <div class="route-info__actions">
-              <button type="button" class="route-btn" id="routeReplayBtn" aria-label="Replay route animation">↻ Replay</button>
+              <button type="button" class="route-btn" id="routeReplayBtn" aria-label="Replay 3D drive">↻ Replay</button>
               <a class="route-btn route-btn--gold" id="routeDirectionsBtn" href="https://www.google.com/maps/dir/?api=1&amp;origin=Kasaragod,+Kerala&amp;destination=The+Flora+by+Sunflower+Resort+Arnathod+Junction+Kollya+Madhur&amp;travelmode=driving" target="_blank" rel="noopener">Directions ↗</a>
             </div>
           </div>
@@ -1034,6 +903,6 @@ blessed by Allah.</p>
         }
       })();
     </script>
-    <script src="assets/script.js" defer></script>
+    <script src="assets/script.js?v=3d4" defer></script>
   </body>
 </html>
